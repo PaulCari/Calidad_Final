@@ -10,37 +10,51 @@ Plataforma desarrollada para el Trabajo Final de **Calidad de Software (UNSA - F
 * **Jhonatan Arias Quispe:** Aseguramiento de Pruebas (ISO/IEC/IEEE 29119), Análisis Estático (ISO 5055) y Defectos
 
 ## Requisitos previos
-* Node.js 22+ (probado en Node v24.19.0 con soporte nativo `node:sqlite`)
-* Navegador Chromium de Playwright (`npx playwright install chromium` si no existe en caché)
+* Node.js 22+ (probado en Node v24.16.0 / v24.19.0 con soporte nativo `node:sqlite`)
+* Navegadores de Playwright (`npx playwright install chromium firefox webkit` para habilitar Chromium, Firefox y fallback controlado de WebKit según librerías del sistema operativo)
 
 ## Instalación y ejecución reproducible
 ```bash
-cd C:\ProyectoFinal\proyecto
+cd proyecto
 npm install
+cp .env.example .env   # opcional; configura GOVQUALITY_DATA_DIR si deseas aislar la BD
 ```
 
-### 1. Verificación estática y pruebas unitarias/integración
+### 1. Verificación estática, reglas ISO 5055 y pruebas unitarias/integración
 ```bash
 npm run typecheck
 npm run lint
-npm run test:unit
+npm run test:coverage
 ```
 
-### 2. Ejecutar auditoría piloto real (Arequipa + Gobiernos Regionales)
+### 2. Ejecutar auditoría piloto real y análisis de sensibilidad
 ```bash
 npm run probe:availability
 npm run audit:pilot
+npm run recalc:scores
+npm run quality:snapshot
 ```
-Los resultados relacionales se guardan en `data/govquality.sqlite` y cada evidencia cruda en `data/raw/*.json`.
+Opcionalmente, para monitoreo periódico programado (cada 6 horas, máximo configurable):
+```bash
+npm run monitor:daemon
+```
+Los resultados relacionales se guardan en `data/govquality.sqlite`, cada evidencia cruda en `data/raw/*.json`, el análisis de sensibilidad en `data/sensitivity-report.json` y el snapshot de aseguramiento interno en `data/quality-snapshot.json`.
 
 ### 3. Compilar y levantar el Tablero de Calidad
 ```bash
 npm run build
 npm run start
 ```
-Abrir en el navegador: `http://127.0.0.1:3050` (y `/calidad-propia` para la trazabilidad del sistema).
+Abrir en el navegador: `http://127.0.0.1:3050` (y `/calidad-propia` para la trazabilidad viva, corridas E2E y análisis de sensibilidad). También es posible disparar una auditoría unitaria en vivo desde el botón **Auditar** (`POST /api/audits/run`).
 
 ### 4. Ejecutar las 3 corridas E2E reproducibles (ISO/IEC/IEEE 29119)
+En Linux/macOS (bash):
+```bash
+PW_EVIDENCE_DIR=evidencias/corrida-01 npm run test:e2e
+PW_EVIDENCE_DIR=evidencias/corrida-02 npm run test:e2e
+PW_EVIDENCE_DIR=evidencias/corrida-03 npm run test:e2e
+```
+En Windows (PowerShell):
 ```powershell
 $env:PW_EVIDENCE_DIR="evidencias/corrida-01"; npm run test:e2e
 $env:PW_EVIDENCE_DIR="evidencias/corrida-02"; npm run test:e2e

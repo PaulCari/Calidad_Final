@@ -25,10 +25,10 @@ Se adapta la norma **NTP-ISO/IEC 12207:2016** a un proyecto académico ágil de 
 | :--- | :--- | :--- |
 | **Definición de Necesidades y Requisitos** | Definir alcance piloto (Arequipa + Regiones) y requisitos funcionales/no funcionales. | Matriz de Requisitos (`Sección 6`). |
 | **Diseño de Arquitectura y Solución** | Estructurar monorepo TypeScript (`worker` + `web` + PostgreSQL/SQLite + Playwright/Lighthouse/axe-core). | Arquitectura técnica y esquema de BD. |
-| **Implementación e Integración** | Desarrollar recolectores, normalizador GQM y dashboard con control de versiones. | Commits/PRs trazables en Git por integrante. |
+| **Implementación e Integración (NTP-ISO/IEC 12207:2016)** | Desarrollar recolectores, normalizador GQM, análisis de sensibilidad y dashboard (alineado con *Implementation/Integration* de 12207:2026). | Módulos TypeScript estrictos, API REST y registro de control de cambios en repositorio Git. |
 | **Verificación** | Comprobar que las salidas cumplen la especificación (cálculos, API, UI). | Suite Vitest + Playwright Test (3 corridas, HTML/JUnit XML). |
 | **Validación** | Confirmar que el índice y tablero sirven en contexto real. | Piloto real sobre Arequipa/GORE + contraste manual muestral. |
-| **Gestión de Configuración (CM)** | Controlar versiones de código, datos de prueba, scripts y documentos. | Repositorio Git + tags/versiones y `.env.example`. |
+| **Gestión de Configuración (CM)** | Controlar versiones de código fuente, datos de prueba, scripts, documentación y parámetros de entorno. | Repositorio Git de respaldo del equipo, `.env.example`, `.gitignore` y snapshots reproducibles. |
 | **Aseguramiento de Calidad (SQA/SQP)** | Verificar adherencia a estándares y registrar hallazgos. | Este Plan de Calidad, checklist Fagan y Registro de Defectos. |
 | **Medición y Análisis (SQM)** | Definir y calcular métricas de producto propio y portales evaluados. | Enfoque GQM (`Sección 5`) y tablero de métricas. |
 
@@ -49,7 +49,7 @@ Se adapta la norma **NTP-ISO/IEC 12207:2016** a un proyecto académico ágil de 
 Cada auditoría automatizada ejecutada por `GovQuality-PE` implementa las 5 actividades de **ISO/IEC 25040**:
 1. **Establecer los requisitos de evaluación:** Propósito ciudadano/fiscalizador; alcance de auditoría externa pasiva no intrusiva sobre URLs oficiales verificadas.
 2. **Especificar la evaluación:** Selección de 5 características de **ISO/IEC 25010:2023**, definición formal GQM (`Sección 5`) y criterios de puntuación 0–100.
-3. **Diseñar la evaluación:** Configuración reproducible de Playwright (Chromium/Firefox/WebKit), Lighthouse móvil simulado (3G/CPU limitada), `@axe-core/playwright` (WCAG 2.2 A y AA) y verificador TLS/HTTP con respeto a `robots.txt` y 1 petición concurrente por dominio.
+3. **Diseñar la evaluación:** Configuración reproducible de Playwright (Chromium, Firefox y WebKit con degradación controlada ante librerías de sistema), Lighthouse programático en perfil móvil simulado con medianas (`mobile`), `@axe-core/playwright` (WCAG 2.2 A y AA) y verificador TLS/HTTP con respeto estricto a `robots.txt` y 1 petición concurrente por dominio.
 4. **Ejecutar la evaluación:** Recolección periódica de disponibilidad y corridas de auditoría almacenando evidencia cruda (JSON) en base de datos para permitir recálculo y trazabilidad.
 5. **Concluir la evaluación:** Generación de índice global, semáforo (Verde/Ámbar/Rojo), informe por entidad y análisis comparativo regional.
 
@@ -62,8 +62,8 @@ La revisión **ISO/IEC 25010:2023** define **9 características** (actualizando 
 | # | Característica (ISO/IEC 25010:2023) | Subcaracterísticas clave evaluadas / razón | ¿Se mide en portales? |
 | :- | :--- | :--- | :--- |
 | 1 | **Functional suitability** *(Adecuación funcional)* | Requiere conocer los requisitos funcionales específicos de cada entidad y sus trámites internos. | **No** *(fuera de alcance pasivo)* |
-| 2 | **Performance efficiency** *(Eficiencia de desempeño)* | *Timing behavior* y *resource utilization*: LCP, TTFB, CLS, INP y peso total de página (Lighthouse móvil). | **Sí** |
-| 3 | **Compatibility** *(Compatibilidad)* | *Co-existence*: renderizado sin desbordamiento horizontal, etiqueta `viewport`, errores de consola/red en Chromium, Firefox y WebKit (desktop y móvil). | **Sí** |
+| 2 | **Performance efficiency** *(Eficiencia de desempeño)* | *Timing behavior* y *resource utilization*: LCP, TTFB, CLS y peso total de página (Lighthouse móvil programático con medianas y fallback CDP). | **Sí** |
+| 3 | **Compatibility** *(Compatibilidad)* | *Co-existence*: renderizado sin desbordamiento horizontal, etiqueta `viewport`, recursos fallidos (`failedRequestsCount`) y errores de consola en Chromium, Firefox y WebKit (desktop `1366x768` y móvil `390x844`). | **Sí** |
 | 4 | **Interaction capability** *(Capacidad de interacción; reemplaza a Usabilidad)* | *Inclusivity* (accesibilidad WCAG 2.2 A y AA con `axe-core`) y *User error protection* / soporte básico observable. | **Sí** *(foco en accesibilidad)* |
 | 5 | **Reliability** *(Fiabilidad)* | *Availability* y *faultlessness*: porcentaje de tiempo de respuesta HTTP válida (2xx/3xx), tasa de errores 5xx/timeouts y latencia en sondeos periódicos. | **Sí** |
 | 6 | **Security** *(Seguridad)* | *Confidentiality*, *integrity* y *authenticity* observables externamente: HTTPS, vigencia TLS 1.2/1.3, redirección HTTP→HTTPS, HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`/CSP `frame-ancestors`, `Referrer-Policy`, flags de cookies y ausencia de contenido mixto. | **Sí** *(solo higiene pasiva)* |
@@ -89,7 +89,7 @@ La revisión **ISO/IEC 25010:2023** define **9 características** (actualizando 
 | **3. Reliability — Disponibilidad (20%)** | ¿Con qué frecuencia responde el portal sin errores de servidor o timeouts? | $\text{Disp} = \frac{N_{\text{ok}}}{N_{\text{total}}} \times 100$ (HTTP 2xx/3xx en sondeos periódicos) | Razón (%) | ≥ 99.5% | ≤ 80.0% | 70% |
 | | ¿Cuál es la latencia mediana de respuesta HTTP? | **Latencia HTTP** (ms, mediana de sondeos) | Razón (ms) | ≤ 500 ms | ≥ 4000 ms | 30% |
 | **4. Security — Higiene Externa (20%)** | ¿Protege el portal la comunicación y sesión mediante buenas prácticas visibles? | Suma ponderada de controles pasivos: HTTPS+TLS vigente (30 pts), Redirección HTTP→HTTPS (15), HSTS (15), CSP (15), `X-Content-Type-Options` (10), Anti-clickjacking (10), `Referrer-Policy` + Sin contenido mixto (5). | Intervalo (0–100) | 100 pts | 0 pts | 100% de la dim. |
-| **5. Compatibility (15%)** | ¿Se visualiza correctamente en múltiples motores y pantallas (desktop y móvil)? | Cumplimiento en Chromium, Firefox y WebKit: carga exitosa sin error fatal (40 pts), etiqueta `viewport` válida (20), sin desbordamiento horizontal en móvil 390px (25), sin errores graves de consola JS/recursos (15). | Intervalo (0–100) | 100 pts | 0 pts | 100% de la dim. |
+| **5. Compatibility (15%)** | ¿Se visualiza correctamente en múltiples motores y pantallas (desktop y móvil)? | Cumplimiento multi-viewport (móvil `390x844` y desktop `1366x768`) y multi-motor (Chromium, Firefox y WebKit disponible): carga exitosa (30 pts), `viewport` válido (20), sin desbordamiento móvil/desktop (25), sin errores graves de consola JS ni recursos fallidos (25). | Intervalo (0–100) | 100 pts | 0 pts | 100% de la dim. |
 
 ### 5.2 Normalización, Justificación de Pesos y Reglas de Tope
 
@@ -110,23 +110,23 @@ La revisión **ISO/IEC 25010:2023** define **9 características** (actualizando 
    * **Verde (Adecuado):** 90 – 100
    * **Ámbar (Mejorable):** 50 – 89
    * **Rojo (Deficiente):** 0 – 49
-5. **Limitación metodológica declarada:** Las medidas crudas están en escala de razón; al normalizarlas e integrarlas linealmente se adopta una escala de intervalo ponderada. Se guarda el JSON crudo en cada corrida para permitir recálculo y análisis de sensibilidad.
+5. **Limitación metodológica declarada:** Las medidas crudas están en escala de razón; al normalizarlas e integrarlas linealmente se adopta una escala de intervalo ponderada. Para validar robustez ante compensación lineal entre dimensiones se guarda el JSON crudo en cada corrida y se ejecuta el cálculo comparativo mediante media geométrica ponderada y perfiles de sensibilidad (`recalc:scores` / `/api/sensitivity`).
 
 ---
 
 ## 6. Matriz de Requisitos y Trazabilidad del Sistema Propio (`GovQuality-PE`)
 
-Siguiendo la trazabilidad enseñada en [cs09_1_ntp.pdf](file:///C:/ProyectoFinal/cs09_1_ntp.pdf) (`Requisito → Prueba → Resultado → Decisión`):
+Siguiendo la trazabilidad enseñada en [cs09_1_ntp.pdf](../../stuff/cs09_1_ntp.pdf) (`Requisito → Prueba → Resultado → Decisión`):
 
 | ID | Requisito del Sistema | Característica ISO 25010:2023 | Criterio de Aceptación Medible | Caso de Prueba | Resultado | Decisión |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **R-01** | Auditoría de accesibilidad WCAG 2.2 A/AA con `axe-core` | Functional suitability / Interaction capability | Extrae `violations`, `passes` e `incomplete` y calcula $S_{\text{acc}} \in [0, 100]$. | `TC-01` | Aprobado (`Vitest` integración, 2.43 s) | Aceptado v1.0.0 |
-| **R-02** | Normalización matemática y reglas de tope (T-01, T-02) | Functional suitability (Correctness) | 100% precisión en casos límite ($x \le B$, $x \ge M$, TLS inválido). | `TC-02` | Aprobado (`Vitest` unitarias, 5/5 casos) | Aceptado v1.0.0 |
-| **R-03** | Auditoría de higiene TLS y cabeceras HTTP pasivas | Security | Verifica TLS, HSTS, CSP, `X-Content-Type-Options`, clickjacking y contenido mixto sin pruebas intrusivas. | `TC-03` | Aprobado (`Vitest` unitarias, 100/100 exacto) | Aceptado v1.0.0 |
-| **R-04** | Auditoría de compatibilidad desktop/móvil y `viewport` | Compatibility | Detecta ausencia de `viewport`, desbordamiento horizontal y errores de consola. | `TC-04` | Aprobado (`Vitest` integración fixture HTML) | Aceptado v1.0.0 |
-| **R-05** | Sondeo de disponibilidad y latencia con respeto ético | Reliability / Safety | Registra código HTTP y latencia; envía `User-Agent` identificable y respeta timeout/concurrencia = 1 por dominio. | `TC-05` | Aprobado (HTTP 200/500 + 25 portales reales) | Aceptado v1.0.0 |
-| **R-06** | Persistencia de auditorías y JSON crudo en BD | Reliability / Maintainability | Guarda entidad, ejecución, métricas normalizadas y JSON crudo sin pérdida de datos. | `TC-06` | Aprobado (`node:sqlite` + 25 JSON en `data/raw/`) | Aceptado v1.0.0 |
-| **R-07** | Tablero web con ranking, filtros (Arequipa/Regiones) y detalle | Interaction capability | Muestra tabla ordenable, filtro por región/provincia y desglose por 5 características en < 2 s. | `TC-07` | Aprobado (3 corridas E2E Playwright sin reintentos) | Aceptado v1.0.0 |
-| **R-08** | Exportación de reporte técnico por entidad | Functional suitability | Genera reporte legible con índice global, semáforo y lista de violaciones prioritarias. | `TC-08` | Aprobado (3 corridas E2E Playwright sin reintentos) | Aceptado v1.0.0 |
-| **R-09** | Calidad estructural del código propio | Maintainability (ISO 5055) | 0 errores de compilación TypeScript estricto y 0 errores críticos de linter. | `TC-09` | Aprobado (`tsc --noEmit` y `eslint` exit 0) | Aceptado v1.0.0 |
-| **R-10** | Reproducibilidad de ejecución del entorno | Flexibility | Instalación y ejecución completa documentada y verificada en limpio mediante comandos estándar. | `TC-10` | Aprobado (`npm run build`, `test:unit`, `test:e2e`, `README.md`) | Aceptado v1.0.0 |
+| **R-01** | Auditoría de accesibilidad WCAG 2.2 A/AA con `axe-core` (incl. página secundaria clave) | Functional suitability / Interaction capability | Extrae `violations`, `passes`, `incomplete` y página secundaria, calculando $S_{\text{acc}} \in [0, 100]$. | `TC-01` | Aprobado (`Vitest` integración fixture HTML) | Aceptado v1.1.0 |
+| **R-02** | Normalización matemática, reglas de tope (T-01, T-02) y análisis de sensibilidad | Functional suitability (Correctness) | 100% precisión en casos límite ($x \le B$, $x \ge M$, TLS inválido < 1.2) y media geométrica ponderada. | `TC-02` | Aprobado (`Vitest` unitarias) | Aceptado v1.1.0 |
+| **R-03** | Auditoría de higiene TLS y cabeceras HTTP pasivas + `Set-Cookie` | Security | Verifica TLS 1.2/1.3, HSTS, CSP, `X-Content-Type-Options`, clickjacking, redirección multi-salto, contenido mixto y flags `Secure`/`HttpOnly`/`SameSite`. | `TC-03` | Aprobado (`Vitest` unitarias exactas) | Aceptado v1.1.0 |
+| **R-04** | Auditoría de compatibilidad desktop/móvil y múltiples motores | Compatibility | Detecta ausencia de `viewport`, desbordamiento móvil/desktop, recursos fallidos y ejecuta motores disponibles (Chromium, Firefox, WebKit). | `TC-04` | Aprobado (`Vitest` integración fixture HTML) | Aceptado v1.1.0 |
+| **R-05** | Sondeo de disponibilidad y respeto ético estricto a `robots.txt` | Reliability / Safety | Registra código HTTP y latencia; envía `User-Agent` con contacto (`mailto:`) y detiene auditoría si `robots.txt` prohíbe `/`. | `TC-05` | Aprobado (`Vitest` unitarias + HTTP 200/500) | Aceptado v1.1.0 |
+| **R-06** | Persistencia de auditorías, JSON crudo y modo daemon/live | Reliability / Maintainability | Guarda entidad, ejecución, métricas normalizadas y JSON crudo en `node:sqlite`; soporta `POST /api/audits/run` y saneamiento `clean:def03`. | `TC-06` | Aprobado (`node:sqlite` + 26 JSON limpios en `data/raw/`) | Aceptado v1.1.0 |
+| **R-07** | Tablero web con ranking, filtros (Arequipa/Regiones), hosting efectivo y detalle | Interaction capability | Muestra tabla ordenable, KPIs (catálogo y host efectivo), tendencia histórica y botón de auditoría en vivo. | `TC-07` | Aprobado (3 corridas E2E Playwright sin reintentos) | Aceptado v1.1.0 |
+| **R-08** | Exportación de reporte técnico por entidad (CSV e Impresión/PDF) | Functional suitability | Modal/reporte muestra fecha de auditoría, semáforo, enlaces de remediación (`helpUrl`), CSV descargable y control de impresión. | `TC-08` | Aprobado (3 corridas E2E Playwright sin reintentos) | Aceptado v1.1.0 |
+| **R-09** | Calidad estructural del código propio y tablero vivo `/calidad-propia` | Maintainability (ISO 5055) | `tsc --strict` sin errores, reglas ISO 5055 ESLint (`complexity <= 15`, `max-depth <= 4`) en 0 errores y `/calidad-propia` con trazabilidad R-01..R-10. | `TC-09` | Aprobado (`tsc`, `eslint` + E2E Playwright 3/3) | Aceptado v1.1.0 |
+| **R-10** | Reproducibilidad de ejecución y cobertura de pruebas | Flexibility | Instalación, `.env.example`, `test:coverage` y compilación limpia documentados y verificados mediante comandos estándar. | `TC-10` | Aprobado (`npm run build`, `test:coverage`, `quality:snapshot`) | Aceptado v1.1.0 |
