@@ -2,7 +2,14 @@ import tls from 'node:tls';
 import { SecurityMetrics } from '../core/types';
 
 export const PROJECT_USER_AGENT =
-  'GovQuality-PE/1.0 (+UNSA-CalidadSoftware; passive-academic-audit)';
+  'GovQuality-PE/1.0 (+UNSA-EPIS-CalidadSoftware; mailto:pcaril@unsa.edu.pe; passive-academic-audit)';
+
+export interface CookieSecuritySummary {
+  total: number;
+  secureCount: number;
+  httpOnlyCount: number;
+  sameSiteCount: number;
+}
 
 export interface SecurityHeaderInspectionInput {
   finalUrl: string;
@@ -12,6 +19,28 @@ export interface SecurityHeaderInspectionInput {
   tlsDaysRemaining: number | null;
   redirectsHttpToHttps: boolean;
   hasMixedContent: boolean;
+  setCookieHeaders?: string[];
+  redirectCheckDetail?: string | null;
+}
+
+export function inspectSetCookieHeaders(setCookies: string[] = []): CookieSecuritySummary {
+  let secureCount = 0;
+  let httpOnlyCount = 0;
+  let sameSiteCount = 0;
+
+  for (const raw of setCookies) {
+    const lower = raw.toLowerCase();
+    if (/(?:^|;)\s*secure(?:\s*;|$)/.test(lower)) secureCount += 1;
+    if (/(?:^|;)\s*httponly(?:\s*;|$)/.test(lower)) httpOnlyCount += 1;
+    if (/(?:^|;)\s*samesite\s*=\s*(lax|strict|none)/.test(lower)) sameSiteCount += 1;
+  }
+
+  return {
+    total: setCookies.length,
+    secureCount,
+    httpOnlyCount,
+    sameSiteCount,
+  };
 }
 
 /**
@@ -26,6 +55,12 @@ export function evaluateSecurityHeaders(input: SecurityHeaderInspectionInput): S
   const usesHttps = input.finalUrl.startsWith('https://');
   const csp = normalized['content-security-policy'] ?? '';
   const xFrame = normalized['x-frame-options'] ?? '';
+  const cookieSummary = inspectSetCookieHeaders(input.setCookieHeaders);
+  const tlsProtocolSecure = input.tlsProtocol
+    ? input.tlsProtocol === 'TLSv1.2' || input.tlsProtocol === 'TLSv1.3'
+    : undefined;
+  const tlsExpiringSoon =
+    input.tlsDaysRemaining !== null ? input.tlsDaysRemaining < 15 : undefined;
 
   return {
     usesHttps,
@@ -41,6 +76,13 @@ export function evaluateSecurityHeaders(input: SecurityHeaderInspectionInput): S
       Boolean(xFrame) || csp.toLowerCase().includes('frame-ancestors'),
     hasReferrerPolicy: Boolean(normalized['referrer-policy']),
     hasMixedContent: input.hasMixedContent,
+    tlsProtocolSecure,
+    tlsExpiringSoon,
+    cookiesTotal: cookieSummary.total,
+    cookiesSecureCount: cookieSummary.secureCount,
+    cookiesHttpOnlyCount: cookieSummary.httpOnlyCount,
+    cookiesSameSiteCount: cookieSummary.sameSiteCount,
+    redirectCheckDetail: input.redirectCheckDetail ?? null,
   };
 }
 
@@ -86,27 +128,47 @@ function inspectTlsSocket(
   });
 }
 
-async function checkHttpRedirect(targetUrl: string): Promise<boolean> {
+async function fetchManualRedirectHop(url: string): Promise<{ status: number; location: string | null }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
   try {
-    const parsed = new URL(targetUrl);
-    const httpUrl = `http://${parsed.hostname}${parsed.pathname}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    const res = await fetch(httpUrl, {
+    const res = await fetch(url, {
       method: 'GET',
       redirect: 'manual',
       signal: controller.signal,
       headers: { 'User-Agent': PROJECT_USER_AGENT },
     });
-    clearTimeout(timer);
     await res.body?.cancel().catch(() => undefined);
-    if (res.status >= 300 && res.status < 400) {
-      const location = res.headers.get('location') ?? '';
-      return location.startsWith('https://');
+    return { status: res.status, location: res.headers.get('location') };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function checkHttpRedirect(
+  targetUrl: string,
+): Promise<{ redirectsHttpToHttps: boolean; detail: string }> {
+  try {
+    const parsed = new URL(targetUrl);
+    const portSuffix = parsed.protocol === 'http:' && parsed.port ? `:${parsed.port}` : '';
+    let currentUrl = `http://${parsed.hostname}${portSuffix}${parsed.pathname}${parsed.search}`;
+
+    for (let hop = 0; hop < 3; hop += 1) {
+      const { status, location } = await fetchManualRedirectHop(currentUrl);
+      if (status < 300 || status >= 400 || !location) {
+        return { redirectsHttpToHttps: false, detail: `HTTP ${status} sin redirección` };
+      }
+      const nextUrl = new URL(location, currentUrl).toString();
+      if (nextUrl.toLowerCase().startsWith('https://')) {
+        return { redirectsHttpToHttps: true, detail: `HTTP ${status} -> HTTPS` };
+      }
+      currentUrl = nextUrl;
     }
-    return false;
-  } catch {
-    return false;
+
+    return { redirectsHttpToHttps: false, detail: 'Excedió 3 saltos HTTP sin HTTPS' };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Error de red en puerto 80';
+    return { redirectsHttpToHttps: false, detail: msg };
   }
 }
 
@@ -114,6 +176,10 @@ export async function inspectSecurityPassive(
   targetUrl: string,
   responseHeaders: Record<string, string>,
   hasMixedContent: boolean,
+  options?: {
+    redirectProbeUrl?: string;
+    setCookieHeaders?: string[];
+  },
 ): Promise<SecurityMetrics> {
   const parsed = new URL(targetUrl);
   const isHttps = parsed.protocol === 'https:';
@@ -122,7 +188,7 @@ export async function inspectSecurityPassive(
     ? await inspectTlsSocket(parsed.hostname, Number(parsed.port || 443))
     : { valid: false, protocol: null, daysRemaining: null };
 
-  const redirectsHttpToHttps = await checkHttpRedirect(targetUrl);
+  const redirectRes = await checkHttpRedirect(options?.redirectProbeUrl ?? targetUrl);
 
   return evaluateSecurityHeaders({
     finalUrl: targetUrl,
@@ -130,7 +196,9 @@ export async function inspectSecurityPassive(
     tlsValid: tlsInfo.valid,
     tlsProtocol: tlsInfo.protocol,
     tlsDaysRemaining: tlsInfo.daysRemaining,
-    redirectsHttpToHttps,
+    redirectsHttpToHttps: redirectRes.redirectsHttpToHttps,
     hasMixedContent,
+    setCookieHeaders: options?.setCookieHeaders,
+    redirectCheckDetail: redirectRes.detail,
   });
 }

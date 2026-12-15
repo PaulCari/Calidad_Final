@@ -92,6 +92,15 @@ export class QualityStore {
     }
   }
 
+  seedEntitiesIfEmpty(entities: PublicEntity[] = PILOT_ENTITIES): void {
+    const row = this.db.prepare('SELECT COUNT(*) as total FROM entities').get() as {
+      total: number;
+    };
+    if (row.total === 0) {
+      this.seedEntities(entities);
+    }
+  }
+
   getEntities(): PublicEntity[] {
     const rows = this.db
       .prepare(
@@ -217,6 +226,31 @@ export class QualityStore {
       .prepare(`SELECT raw_json FROM audits WHERE entity_id = ? ORDER BY executed_at DESC LIMIT 20`)
       .all(entityId) as Array<{ raw_json: string }>;
     return rows.map((r) => JSON.parse(r.raw_json) as AuditResult);
+  }
+
+  removeAuditsByTimestampPrefixes(prefixes: string[]): { dbDeleted: number; filesDeleted: number } {
+    let dbDeleted = 0;
+    let filesDeleted = 0;
+
+    for (const prefix of prefixes) {
+      const rows = this.db
+        .prepare(`SELECT audit_id, entity_id, executed_at FROM audits WHERE executed_at LIKE ?`)
+        .all(`${prefix}%`) as Array<{ audit_id: string; entity_id: string; executed_at: string }>;
+
+      const delStmt = this.db.prepare(`DELETE FROM audits WHERE audit_id = ?`);
+      for (const row of rows) {
+        delStmt.run(row.audit_id);
+        dbDeleted += 1;
+        const safeTs = row.executed_at.replace(/[:.]/g, '-');
+        const jsonPath = path.join(this.rawDir, `${row.entity_id}_${safeTs}.json`);
+        if (fs.existsSync(jsonPath)) {
+          fs.unlinkSync(jsonPath);
+          filesDeleted += 1;
+        }
+      }
+    }
+
+    return { dbDeleted, filesDeleted };
   }
 
   close(): void {

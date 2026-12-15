@@ -1,24 +1,42 @@
 import { chromium } from 'playwright';
 import { auditPublicEntity } from '../auditor/runAudit';
 import { PILOT_ENTITIES } from '../core/entities';
+import { PublicEntity } from '../core/types';
 import { QualityStore } from '../db/store';
 
-async function main() {
-  const args = process.argv.slice(2);
-  const cohortFilter = args.find((a) => a.startsWith('--cohort='))?.split('=')[1];
-  const limitArg = args.find((a) => a.startsWith('--limit='))?.split('=')[1];
+function getArgVal(args: string[], prefix: string): string | undefined {
+  return args.find((a) => a.startsWith(prefix))?.split('=')[1];
+}
+
+function selectTargets(args: string[]): PublicEntity[] {
+  const cohortFilter = getArgVal(args, '--cohort=');
+  const entityFilter = getArgVal(args, '--entity=');
+  const limitArg = getArgVal(args, '--limit=');
   const limit = limitArg ? Number(limitArg) : undefined;
 
-  const store = new QualityStore();
-  store.seedEntities(PILOT_ENTITIES);
-
   let targets = PILOT_ENTITIES;
-  if (cohortFilter === 'arequipa' || cohortFilter === 'regiones') {
+  if (entityFilter) {
+    targets = targets.filter((e) => e.id === entityFilter);
+  } else if (cohortFilter === 'arequipa' || cohortFilter === 'regiones') {
     targets = targets.filter((e) => e.cohort === cohortFilter);
   }
   if (limit && Number.isFinite(limit)) {
     targets = targets.slice(0, limit);
   }
+  return targets;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const perfRunsArg = getArgVal(args, '--perf-runs=');
+  const perfRuns = perfRunsArg && Number.isFinite(Number(perfRunsArg)) ? Number(perfRunsArg) : 1;
+  const noLighthouse = args.includes('--no-lighthouse');
+  const multiEngine = args.includes('--multi-engine');
+  const includeSecondaryPage = args.includes('--secondary-page');
+  const targets = selectTargets(args);
+
+  const store = new QualityStore();
+  store.seedEntities(PILOT_ENTITIES);
 
   console.log(`\n=== GovQuality-PE Piloto de Auditoría (${targets.length} entidades) ===\n`);
 
@@ -28,7 +46,13 @@ async function main() {
       const entity = targets[i];
       console.log(`[${i + 1}/${targets.length}] Auditando ${entity.name} (${entity.url})...`);
       const prevProbes = store.getProbesForEntity(entity.id);
-      const { audit, probe } = await auditPublicEntity(entity, prevProbes, browser);
+      const { audit, probe } = await auditPublicEntity(entity, prevProbes, browser, {
+        useLighthouse: !noLighthouse,
+        perfRuns,
+        checkMultiEngine: multiEngine,
+        checkDesktop: true,
+        includeSecondaryPage,
+      });
       store.saveProbe(probe);
       store.saveAudit(audit);
 
@@ -40,8 +64,9 @@ async function main() {
       if (audit.notes.length > 0) {
         console.log(`   -> Notas: ${audit.notes.join(' | ')}`);
       }
-      // Pausa de cortesía de 500ms entre entidades
-      await new Promise((r) => setTimeout(r, 500));
+      if (i + 1 < targets.length) {
+        await new Promise((r) => setTimeout(r, 500));
+      }
     }
   } finally {
     await browser.close();

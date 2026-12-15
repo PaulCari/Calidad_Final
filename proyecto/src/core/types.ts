@@ -13,6 +13,7 @@ export interface PublicEntity {
   province?: string;
   level: EntityLevel;
   hostingType: HostingType;
+  keyPagePath?: string;
 }
 
 export interface AccessibilityViolationSummary {
@@ -38,6 +39,10 @@ export interface PerformanceMetrics {
   ttfbSec: number | null;
   cls: number | null;
   pageWeightMb: number | null;
+  lighthouseScore?: number | null;
+  measurementSource?: 'lighthouse' | 'playwright-cdp';
+  runsCount?: number;
+  usedLcpFallback?: boolean;
 }
 
 export interface ReliabilityMetrics {
@@ -61,6 +66,22 @@ export interface SecurityMetrics {
   hasClickjackingProtection: boolean;
   hasReferrerPolicy: boolean;
   hasMixedContent: boolean;
+  tlsProtocolSecure?: boolean;
+  tlsExpiringSoon?: boolean;
+  cookiesTotal?: number;
+  cookiesSecureCount?: number;
+  cookiesHttpOnlyCount?: number;
+  cookiesSameSiteCount?: number;
+  redirectCheckDetail?: string | null;
+}
+
+export interface EngineCompatibilityCheck {
+  engine: 'chromium' | 'firefox' | 'webkit';
+  available: boolean;
+  loaded: boolean;
+  hasViewportMeta?: boolean;
+  noHorizontalOverflowMobile?: boolean;
+  error?: string;
 }
 
 export interface CompatibilityMetrics {
@@ -69,6 +90,9 @@ export interface CompatibilityMetrics {
   noHorizontalOverflowMobile: boolean;
   severeConsoleErrors: number;
   failedRequestsCount: number;
+  desktopLoadedWithoutFatal?: boolean;
+  noHorizontalOverflowDesktop?: boolean;
+  enginesTested?: EngineCompatibilityCheck[];
 }
 
 export interface DimensionScores {
@@ -77,6 +101,13 @@ export interface DimensionScores {
   reliability: number;
   security: number;
   compatibility: number;
+}
+
+export interface KeyPageAuditSummary {
+  url: string;
+  label: string;
+  violationsCount: number;
+  accessibilityScore: number;
 }
 
 export interface AuditResult {
@@ -97,6 +128,7 @@ export interface AuditResult {
     security: SecurityMetrics;
     compatibility: CompatibilityMetrics;
   };
+  pagesAudited?: KeyPageAuditSummary[];
   notes: string[];
 }
 
@@ -108,4 +140,28 @@ export interface AvailabilityProbe {
   statusCode: number | null;
   latencyMs: number | null;
   errorMessage: string | null;
+}
+
+export interface EntityRowItem {
+  entity: PublicEntity;
+  latestAudit: AuditResult | null;
+}
+
+export interface DashboardSummary {
+  totalEntities: number;
+  totalAudited: number;
+  globalAverage: number;
+  arequipaAverage: number;
+  regionesAverage: number;
+  gobPeAverage: number;
+  propioAverage: number;
+  effectiveGobPeAverage: number;
+  effectivePropioAverage: number;
+  effectiveGobPeCount: number;
+  effectivePropioCount: number;
+  semaphoreCounts: {
+    VERDE: number;
+    AMBAR: number;
+    ROJO: number;
+  };
 }
