@@ -1,0 +1,102 @@
+% !TEX program = pdflatex
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\sisetup{
+  detect-weight,
+  mode=text,
+  group-separator={,},
+  group-minimum-digits=4
+}
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Salida:}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------
+% Bloques de autoría: 3 columnas iguales en la primera fila y
+% 2 columnas del mismo ancho, centradas, en la segunda (IEEEtran).
+% ---------------------------------------------------------------
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}\hfill\mbox{}\par\vskip 1.4ex
+  \mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\newlength{\authcolw}
+\newlength{\authgapw}
+\AtBeginDocument{%
+  \setlength{\authcolw}{0.320\textwidth}%
+  \setlength{\authgapw}{\dimexpr(\textwidth-3\authcolw)/2\relax}}
+% \authorcell{Nombre completo}{correo institucional}
+\newcommand{\authorcell}[2]{%
+  \IEEEauthorblockN{\parbox[t]{\authcolw}{\centering
+    #1\\[0.8ex]
+    {\footnotesize\itshape Universidad Nacional de San Agustín de Arequipa\\
+    Escuela Profesional de Ingeniería de Sistemas\\
+    Arequipa, Perú\\
+    \upshape\texttt{#2}}}}}
+
+\begin{document}
+
+\title{Evaluación Automatizada y Continua de la Calidad Técnica de Portales Web Subnacionales del Perú bajo ISO/IEC 25010:2023 y WCAG 2.2}
+
+\author{
+  \authorcell{Jorge Luis Mamani Huarsaya}{jmamanihuars@unsa.edu.pe}
+  \and[\hspace{\authgapw}]
+  \authorcell{Paul Andree Cari Lipe}{pcaril@unsa.edu.pe}
+  \and[\hspace{\authgapw}]
+  \authorcell{Jhonatan David Arias Quispe}{jariasq@unsa.edu.pe}
+  \linebreakand
+  \authorcell{Alexandra Raquel Quispe Arratea}{aquispearr@unsa.edu.pe}
+  \and[\hspace{\authgapw}]
+  \authorcell{Yordano Hernan Boza Portilla}{ybozap@unsa.edu.pe}
+}
+
+\maketitle
+
+\begin{abstract}
+Los portales web de gobiernos regionales y municipalidades en el Perú constituyen el canal digital principal para trámites, transparencia presupuestal y servicios ciudadanos. No obstante, las supervisiones estatales vigentes son manuales, muestrales y enfocadas en presencia documental; la Guía Técnica de Evaluación de Software (RM N.\textsuperscript{o}~139-2004-PCM) continúa referenciando la norma obsoleta ISO/IEC~9126 y la herramienta oficial de accesibilidad de Conadis permanece inhabilitada desde noviembre de 2021. En este trabajo se presenta el diseño, la implementación y la verificación de \textit{GovQuality-PE}, una plataforma automatizada de evaluación continua de calidad técnica externa sustentada en ISO/IEC~25010:2023, ISO/IEC~25040, ISO/IEC~25023 y el enfoque Goal-Question-Metric (GQM). El sistema integra Playwright, \texttt{axe-core} (WCAG 2.2 A/AA), Lighthouse móvil programático, verificación pasiva TLS/HTTP/cookies y respeto estricto a \texttt{robots.txt}, aplicando adicionalmente NTP-ISO/IEC~12207:2016, ISO/IEC/IEEE~29119, ISO/IEC~5055:2021 e ISO/IEC~33002:2015 sobre el propio software evaluador. El estudio piloto sobre 25 entidades públicas (14 de Arequipa y 11 gobiernos regionales) arroja un promedio global de 84.95/100 (mediana 91.29), con 14 portales en semáforo Verde (56\%) y 11 en Ámbar (44\%), revelando una brecha de 16.31 puntos según catálogo (92.13 en \texttt{gob.pe} frente a 75.82 en dominios propios) que se amplía a 23.03 puntos al evaluar el host efectivo tras redirecciones (91.40 frente a 68.37). La suite propia alcanza 13/13 pruebas unitarias y de integración aprobadas (83.99\% de cobertura global), 3/3 corridas E2E sin reintentos y 0 errores estáticos ISO/IEC~5055.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Calidad de software, Gobierno Digital, GQM, ISO/IEC 25010:2023, WCAG 2.2.
+\end{IEEEkeywords}
+
+\input{sections/01_introduccion}
+\input{sections/02_marco}
+\input{sections/03_metodologia}
+\input{sections/04_resultados}
+\input{sections/05_discusion}
+\input{sections/06_conclusiones}
+
+\IEEEtriggeratref{11}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

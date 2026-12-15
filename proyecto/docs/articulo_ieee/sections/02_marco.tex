@@ -1,0 +1,42 @@
+\section{Marco Normativo y Fundamentos de Calidad}
+
+La articulación de \textit{GovQuality-PE} responde simultáneamente al ordenamiento jurídico peruano de Gobierno Digital y a los estándares internacionales de calidad del producto, proceso y verificación de software. La Tabla~\ref{tab:marco_normativo} sintetiza la relación entre las disposiciones legales nacionales y los estándares técnicos aplicados.
+
+\begin{table}[t]
+  \caption{Marco normativo peruano y estándares internacionales articulados.}
+  \label{tab:marco_normativo}
+  \centering
+  \begin{threeparttable}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}L{2.50cm}L{2.65cm}L{2.95cm}@{}}
+      \toprule
+      Instrumento / Norma & Ámbito y alcance & Aplicación en GovQuality-PE \\
+      \midrule
+      D.L. N.\textsuperscript{o}~1412~\cite{dl1412} & Gobernanza digital en tres niveles de gobierno & Marco legal de calidad en servicios digitales \\
+      RM N.\textsuperscript{o}~139-2004-PCM~\cite{rm139_2004} & Guía estatal de evaluación basada en ISO/IEC~9126 & Antecedente que motiva migrar a SQuaRE 2023 \\
+      RSGTD N.\textsuperscript{o}~001-2025~\cite{rsgtd001_2025} y Ley 29973~\cite{ley29973} & Accesibilidad digital obligatoria (WCAG~2.2) y régimen sancionador & Respalda reglas \texttt{axe-core} A/AA y mayor peso (25\%) \\
+      RM N.\textsuperscript{o}~004-2016-PCM~\cite{rm004_2016} & SGSI obligatorio bajo NTP-ISO/IEC~27001 & Complemento mediante higiene pasiva TLS/HTTP \\
+      RM N.\textsuperscript{o}~041-2017-PCM~\cite{rm041_2017} & Uso obligatorio de \mbox{NTP-ISO/IEC 12207:2016} & Ciclo de vida adaptado y matriz \texttt{R-01..R-10} \\
+      ISO/IEC 25010:2023, 25040 y 25023~\cite{iso25010_2023,iso25040_2011,iso25023} & Modelo de calidad de producto (9 caract.), proceso y métricas & Selección de 5 dimensiones externas y flujo GQM \\
+      ISO/IEC/IEEE 29119 e ISO/IEC 5055:2021~\cite{iso29119_all,iso5055_2021} & Pruebas automatizadas y calidad estructural de código & Cobertura V8, 3 corridas E2E (\texttt{retries: 0}) y reglas ESLint \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \footnotesize
+      \item Nota. La higiene pasiva de seguridad verifica controles observables externamente y no sustituye auditorías SGSI bajo NTP-ISO/IEC~27001.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Calidad del producto evaluado (SQuaRE e ISO/IEC 25010:2023)}
+La familia SQuaRE distingue la \emph{calidad del producto} (propiedades internas y externas del software) de la \emph{calidad en uso} (eficacia, eficiencia y satisfacción experimentadas en contexto real)~\cite{iso25010_2023}. La edición ISO/IEC~25010:2023 sustituye el esquema previo de ocho características por un modelo de nueve características: actualiza \emph{Usability} a \emph{Interaction Capability}, renombra \emph{Portability} como \emph{Flexibility} e incorpora \emph{Safety}.
+
+Dado que las entidades públicas son evaluadas como cajas negras mediante observación externa pasiva ---sin acceso al código fuente, infraestructura de despliegue ni especificaciones funcionales de cada trámite TUPA---, el modelo selecciona únicamente las cinco características medibles desde el cliente web: \emph{Interaction Capability} (centrada en inclusividad WCAG~2.2~\cite{wcag22_2023}), \emph{Performance Efficiency}, \emph{Reliability}, \emph{Security} (higiene externa) y \emph{Compatibility}. Se excluyen explícitamente \emph{Functional Suitability}, \emph{Maintainability}, \emph{Flexibility} y \emph{Safety} como límite metodológico de los portales auditados, aplicándose en cambio los atributos de mantenibilidad, flexibilidad y verificabilidad sobre el código fuente de \textit{GovQuality-PE}.
+
+\subsection{Proceso de evaluación, ciclo de vida y calidad del sistema propio}
+Las cinco actividades de ISO/IEC~25040:2011 (\emph{establecer requisitos}, \emph{especificar}, \emph{diseñar}, \emph{ejecutar} y \emph{concluir la evaluación})~\cite{iso25040_2011} guían cada corrida del motor automatizado, mientras que ISO/IEC~25023~\cite{iso25023} respalda la definición formal de métricas bajo el paradigma GQM.
+
+En el plano del sistema evaluador propio, el equipo adapta la norma peruana obligatoria NTP-ISO/IEC~12207:2016~\cite{rm041_2017} ---distinguiéndola de su revisión internacional vigente ISO/IEC/IEEE~12207:2026~\cite{iso12207_2026}, cuya publicación no implica adopción normativa automática en el Estado peruano--- junto con prácticas de gestión de configuración y aseguramiento (CM, PPQA, VER y VAL) alineadas con CMMI e ISO/IEC~33002:2015~\cite{sei_cmmi_scampi,iso33002_2015}. Para la verificación automatizada y la calidad estructural se aplican ISO/IEC/IEEE~29119 (Partes 1--4)~\cite{iso29119_all} e ISO/IEC~5055:2021~\cite{iso5055_2021}.
+
+En cuanto al seguimiento del desarrollo, el repositorio en \textbf{GitHub} actuó como infraestructura de coordinación y control de configuración durante los tres ciclos iterativos del proyecto, centralizando el versionado del código TypeScript, las definiciones del catálogo y la trazabilidad de defectos (\texttt{DEF-01} a \texttt{DEF-04}) vinculada a los requisitos \texttt{R-01}--\texttt{R-10} conforme a NTP-ISO/IEC~12207:2016~\cite{rm041_2017}.

@@ -9,3 +9,11 @@ tsconfig.tsbuildinfo
 proyecto/coverage/
 proyecto/tests/e2e/.e2e-data/
 proyecto/evidencias/ultima-corrida/
+proyecto/docs/articulo_ieee/*.aux
+proyecto/docs/articulo_ieee/*.bbl
+proyecto/docs/articulo_ieee/*.blg
+proyecto/docs/articulo_ieee/*.fdb_latexmk
+proyecto/docs/articulo_ieee/*.fls
+proyecto/docs/articulo_ieee/*.log
+proyecto/docs/articulo_ieee/*.out
+proyecto/docs/articulo_ieee/*.synctex.gz

@@ -1,0 +1,164 @@
+\section{Resultados}
+
+\subsection{Evaluación piloto de los 25 portales subnacionales}
+La ejecución piloto efectuada el 15 de diciembre de 2026 cubrió las 25 entidades del catálogo (14 de Arequipa y 11 gobiernos regionales) tras el saneamiento del entorno (\texttt{DEF-03}), acumulando 26 auditorías limpias y 87 sondeos de disponibilidad HTTP (\texttt{87/87} exitosos, latencia media global de 620.07\,ms). Conviene precisar que este corpus empírico de 25 registros refleja la telemetría inicial del colector (\texttt{cdp-pre-v1.1}), mientras que las extensiones de \texttt{v1.1.0} (Lighthouse CDP, escritorio, multi-motor Firefox y \texttt{Set-Cookie}) se verificaron en laboratorio controlado e instancia aislada según se detalla en la Sección~\ref{subsec:calidad_propia}.
+
+La Tabla~\ref{tab:resumen_piloto} resume los indicadores agregados, la comparación entre alojamiento catalogado y host efectivo (\texttt{finalUrl}) y los escenarios del análisis de sensibilidad GQM. El índice global promedio alcanza \textbf{84.95/100} (mediana \textbf{91.29}), con 14 entidades en semáforo \textsc{Verde} (56.0\%), 11 en \textsc{Ámbar} (44.0\%) y ninguna en \textsc{Rojo}. Por cohorte territorial, los 11 gobiernos regionales promedian 88.68 (mediana 92.65), superando en 6.65 puntos a las 14 entidades de Arequipa (promedio 82.03, mediana 87.17).
+
+\begin{table}[t]
+  \caption{Indicadores agregados del piloto ($n=25$) y sensibilidad GQM.}
+  \label{tab:resumen_piloto}
+  \centering
+  \begin{threeparttable}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}L{5.1cm}R{3.1cm}@{}}
+      \toprule
+      Indicador agregado / Escenario de cálculo & Valor observado \\
+      \midrule
+      Promedio global / Mediana global ($n=25$) & 84.95 / 91.29 \\
+      Distribución semáforo (Verde / Ámbar / Rojo) & 14 / 11 / 0 \\
+      Cohorte Arequipa ($n=14$, prom.\ / med.) & 82.03 / 87.17 \\
+      Cohorte Nacional GORE ($n=11$, prom.\ / med.) & 88.68 / 92.65 \\
+      Catálogo \texttt{gob.pe} ($n=14$) vs.\ Propio ($n=11$) & 92.13 vs.\ 75.82 \\
+      Host efectivo \texttt{www.gob.pe} ($n=18$) vs.\ Propio ($n=7$) & \textbf{91.40} vs.\ \textbf{68.37} \\
+      \midrule
+      Sensibilidad: Pesos iguales (20\% c/u) & 85.99 ($|\Delta|=1.04$) \\
+      Sensibilidad: Prioridad accesibilidad (35\%) & 83.92 \\
+      Sensibilidad: Media geométrica ponderada & \textbf{83.44} ($|\Delta|=1.52$) \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \footnotesize
+      \item Nota. $|\Delta|$ indica la desviación absoluta media por entidad respecto al índice lineal base (\texttt{25/20/20/20/15}).
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+El hallazgo estructural más marcado reside en la arquitectura de hospedaje: según el catálogo inicial existe una brecha de \textbf{16.31 puntos} entre portales alojados en \texttt{gob.pe} (92.13) y dominios propios (75.82); sin embargo, al clasificar cada entidad por su URL final resuelta (\texttt{isEffectiveGobPeUrl}), cuatro entidades catalogadas como dominio propio (GORE Áncash, MP Caylloma, MD Yanahuara y MP Islay) redirigen automáticamente hacia \texttt{www.gob.pe}, dejando 18 portales operados efectivamente sobre la plataforma nacional (promedio \textbf{91.40}) frente a 7 en servidores institucionales propios (promedio \textbf{68.37}, brecha real de \textbf{23.03 puntos}).
+
+Por dimensión ISO/IEC~25010:2023 (Fig.~\ref{fig:brecha_dimensiones}), el piloto exhibe niveles altos en \textit{Reliability} (98.26) y \textit{Compatibility} (96.40), un desempeño heterogéneo en \textit{Performance Efficiency} (85.85) y rezagos transversales en \textit{Interaction Capability} (75.65) y \textit{Security} pasiva (73.80).
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar,
+      width=\columnwidth,
+      height=4.7cm,
+      bar width=11pt,
+      ymin=0,
+      ymax=108,
+      ylabel={Puntaje promedio (0--100)},
+      ylabel style={font=\scriptsize},
+      symbolic x coords={Fiab.,Comp.,Desemp.,Acc.,Seg.,gob.pe,Propio},
+      xtick=data,
+      xticklabel style={font=\scriptsize, rotate=18, anchor=east},
+      yticklabel style={font=\scriptsize},
+      nodes near coords,
+      nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=1},
+      ymajorgrids=true,
+      grid style={dashed, gray!35}
+    ]
+      \addplot[fill=blue!55!black!70] coordinates {
+        (Fiab.,98.26)
+        (Comp.,96.40)
+        (Desemp.,85.85)
+        (Acc.,75.65)
+        (Seg.,73.80)
+        (gob.pe,91.40)
+        (Propio,68.37)
+      };
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Promedios por dimensión ISO/IEC~25010:2023 y contraste por host efectivo (\texttt{www.gob.pe} $n=18$ vs.\ \texttt{Propio} efectivo $n=7$).}
+  \label{fig:brecha_dimensiones}
+\end{figure}
+
+El análisis individualizado de las 25 entidades se presenta en la Tabla~\ref{tab:portales_25}. Todos los 14 portales en semáforo \textsc{Verde} resuelven en \texttt{www.gob.pe} (con desempeño 100.00 y seguridad 85.00), mientras que los 7 servidores propios independientes ocupan exactamente las siete últimas posiciones del ranking entre 78.95 (MP Camaná) y 61.32 (MD José Luis Bustamante y Rivero).
+
+\begin{table*}[t]
+  \caption{Resultados comparativos por entidad pública evaluada en la cohorte piloto ($n=25$, orden descendente por índice global).}
+  \label{tab:portales_25}
+  \centering
+  \begin{threeparttable}
+    \scriptsize
+    \setlength{\tabcolsep}{4.5pt}
+    \begin{tabular}{@{}L{3.9cm}ll S[table-format=2.2] l S[table-format=3.2] S[table-format=3.2] S[table-format=3.2] rr S[table-format=2.2] S[table-format=2.2]@{}}
+      \toprule
+      Entidad & Cohorte & Aloj. & {Global $\uparrow$} & Semáf. & {Acc. $\uparrow$} & {Des. $\uparrow$} & {Fiab. $\uparrow$} & {Seg. $\uparrow$} & {Comp. $\uparrow$} & {LCP (s) $\downarrow$} & {Peso (MB) $\downarrow$} \\
+      \midrule
+      MP Condesuyos & Arequipa & \texttt{gob.pe} & \textbf{97.00} & VERDE & 100.00 & 100.00 & 100.00 & 85 & 100 & 1.22 & 1.45 \\
+      GORE Cusco & Regiones & \texttt{gob.pe} & 93.01 & VERDE & 84.02 & 100.00 & 100.00 & 85 & 100 & 0.84 & 1.48 \\
+      GORE La Libertad & Regiones & \texttt{gob.pe} & 92.77 & VERDE & 83.09 & 100.00 & 100.00 & 85 & 100 & 1.01 & 1.48 \\
+      GORE Piura & Regiones & \texttt{gob.pe} & 92.77 & VERDE & 83.09 & 100.00 & 100.00 & 85 & 100 & 1.02 & 1.48 \\
+      GORE Lambayeque & Regiones & \texttt{gob.pe} & 92.71 & VERDE & 82.84 & 100.00 & 100.00 & 85 & 100 & 0.98 & 1.47 \\
+      GORE Moquegua & Regiones & \texttt{gob.pe} & 92.65 & VERDE & 82.59 & 100.00 & 100.00 & 85 & 100 & 1.02 & 1.47 \\
+      GORE Tacna & Regiones & \texttt{gob.pe} & 92.65 & VERDE & 82.59 & 100.00 & 100.00 & 85 & 100 & 1.31 & 1.47 \\
+      GORE Loreto & Regiones & \texttt{gob.pe} & 92.51 & VERDE & 82.05 & 100.00 & 100.00 & 85 & 100 & 1.06 & 1.47 \\
+      GORE Puno & Regiones & \texttt{gob.pe} & 92.51 & VERDE & 82.05 & 100.00 & 100.00 & 85 & 100 & 1.02 & 1.48 \\
+      GORE Áncash & Regiones & \texttt{propio}* & 92.37 & VERDE & 81.48 & 100.00 & 100.00 & 85 & 100 & 1.51 & 1.47 \\
+      MP Castilla (Aplao) & Arequipa & \texttt{gob.pe} & 92.29 & VERDE & 81.18 & 100.00 & 99.97 & 85 & 100 & 1.70 & 1.46 \\
+      MD Cayma & Arequipa & \texttt{gob.pe} & 91.37 & VERDE & 77.48 & 100.00 & 100.00 & 85 & 100 & 1.14 & 1.47 \\
+      MD Paucarpata & Arequipa & \texttt{gob.pe} & 91.29 & VERDE & 77.17 & 100.00 & 100.00 & 85 & 100 & 1.14 & 1.47 \\
+      MP Caylloma (Chivay) & Arequipa & \texttt{propio}* & 90.68 & VERDE & 75.49 & 100.00 & 99.03 & 85 & 100 & 2.42 & 1.46 \\
+      GORE Arequipa & Arequipa & \texttt{gob.pe} & 88.45 & ÁMBAR & 76.53 & 87.20 & 99.41 & 85 & 100 & 3.78 & 1.47 \\
+      MP La Unión (Cotahuasi) & Arequipa & \texttt{gob.pe} & 87.80 & ÁMBAR & 63.20 & 100.00 & 100.00 & 85 & 100 & 1.19 & 1.45 \\
+      MD Yanahuara & Arequipa & \texttt{propio}* & 86.53 & ÁMBAR & 67.43 & 100.00 & 88.35 & 85 & 100 & 2.34 & 1.47 \\
+      MP Islay (Mollendo) & Arequipa & \texttt{propio}* & 85.91 & ÁMBAR & 65.86 & 100.00 & 98.46 & 85 & 85 & 2.03 & 1.48 \\
+      MP Camaná & Arequipa & \texttt{propio} & 78.95 & ÁMBAR & 71.83 & 81.73 & 89.48 & 70 & 85 & 3.35 & 2.57 \\
+      GORE Cajamarca & Regiones & \texttt{propio} & 76.58 & ÁMBAR & 65.69 & 76.06 & 95.96 & 65 & 85 & 2.64 & 9.49 \\
+      MD Cerro Colorado & Arequipa & \texttt{propio} & 69.25 & ÁMBAR & 62.75 & 59.36 & 99.71 & 45 & 85 & 4.56 & 14.59 \\
+      GORE Junín & Regiones & \texttt{propio} & 64.90 & ÁMBAR & 68.60 & 36.80 & 96.94 & 30 & 100 & 12.28 & 11.24 \\
+      MP Arequipa & Arequipa & \texttt{propio} & 63.81 & ÁMBAR & 63.37 & 43.27 & 91.57 & 30 & 100 & 8.87 & 27.48 \\
+      MP Caravelí & Arequipa & \texttt{propio} & 63.77 & ÁMBAR & 71.49 & 36.80 & 98.96 & 30 & 85 & 21.89 & 11.06 \\
+      MD J. L. Bustamante y R. & Arequipa & \texttt{propio} & 61.32 & ÁMBAR & 59.40 & 25.00 & 98.62 & 45 & 85 & 7.49 & 14.83 \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \scriptsize
+      \item Nota. Los dominios marcados con * (Áncash, Caylloma, Yanahuara e Islay) figuran como propios en el catálogo, pero redirigen automáticamente a \texttt{www.gob.pe}. Los valores provienen del corpus piloto auditado el 15/12/2026 (\texttt{cdp-pre-v1.1}).
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table*}
+
+\subsection{Brechas específicas en WCAG~2.2, seguridad y desempeño}
+El desglose por reglas de los 25 registros JSON crudos explica las brechas dominantes:
+\begin{enumerate}
+  \item \textbf{Accesibilidad WCAG~2.2 (\texttt{axe-core}, promedio 75.65):} Las infracciones más frecuentes fueron \texttt{aria-valid-attr} (crítico, 17/25 portales), \texttt{listitem} (serio, 17/25), \texttt{link-name} (serio, 9/25), \texttt{button-name} (crítico, 8/25), \texttt{color-contrast} (serio, 6/25), \texttt{frame-title} (serio, 6/25), \texttt{definition-list} (serio, 5/25) y \texttt{target-size} (serio, criterio nuevo de WCAG~2.2, 4/25), junto con \texttt{image-alt} (2/25) y \texttt{meta-viewport} (1/25).
+  \item \textbf{Higiene pasiva de seguridad (promedio 73.80):} Todas las entidades presentaron HTTPS y certificado TLS válido (\texttt{0} activaciones de la regla \texttt{T-01}). Sin embargo, 7 entidades carecían de \texttt{Strict-Transport-Security} (HSTS), 7 de \texttt{Content-Security-Policy} (CSP), 6 de \texttt{Referrer-Policy}, 5 de \texttt{X-Content-Type-Options}, 5 de protección anti-clickjacking y 21 no devolvieron redirección directa 3xx en la sonda HTTP inicial. Ningún portal presentó contenido mixto activo al cargar. En portales con servidores propios como MP Arequipa, MP Caravelí y GORE Junín, la ausencia de cabeceras de protección redujo su dimensión \textit{Security} a 30 puntos.
+  \item \textbf{Eficiencia de desempeño móvil (promedio 85.85):} Frente a las referencias de 2.5\,s para LCP y 1.5\,MB para peso total, los servidores propios exhibieron sobrecargas severas: MP Arequipa registró 27.48\,MB y LCP de 8.87\,s; MD J.~L.~Bustamante y Rivero 14.83\,MB y 7.49\,s (con CLS crítico de 1.078); MD Cerro Colorado 14.59\,MB y 4.56\,s; GORE Junín 11.24\,MB y 12.28\,s; y MP Caravelí 11.06\,MB con LCP de 21.89\,s.
+\end{enumerate}
+
+\subsection{Resultados de aseguramiento de calidad del sistema propio}
+\label{subsec:calidad_propia}
+La verificación del propio \textit{GovQuality-PE} (\texttt{v1.1.0}) bajo los estándares seleccionados generó evidencia reproducible resumida en la Tabla~\ref{tab:evidencia_propia}.
+
+\begin{table}[t]
+  \caption{Evidencias verificadas de aseguramiento propio de GovQuality-PE (v1.1.0).}
+  \label{tab:evidencia_propia}
+  \centering
+  \begin{threeparttable}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}L{2.55cm}L{2.25cm}L{3.35cm}@{}}
+      \toprule
+      Estándar / Mecanismo & Métrica evaluada & Resultado verificado \\
+      \midrule
+      ISO/IEC 5055:2021 (\texttt{tsc}, \texttt{eslint}) & Tipado estricto y límites estructurales & 0 errores, 0 advertencias (\texttt{complexity <= 15}, \texttt{max-depth <= 4}) \\
+      ISO/IEC/IEEE 29119 (Vitest + \texttt{v8}) & Pruebas unitarias y de integración & 13/13 aprobadas (10.60\,s); cob.\ líneas 83.99\%, \texttt{core/} 97.44\% \\
+      ISO/IEC/IEEE 29119 (Playwright E2E) & 3 corridas (\texttt{workers: 1}, \texttt{retries: 0}) & 3/3 casos (\texttt{TC-07..09}) en 2.54\,s, 2.59\,s y 2.47\,s (\texttt{0} fallos) \\
+      Servidor compilado (\texttt{next build}) & Rutas API y modo live aislado & \texttt{200 OK} en rutas API y \texttt{POST /api/audits/run} (\texttt{lighthouse}) \\
+      \mbox{NTP-ISO/IEC 12207} e ISO 33002 & Trazabilidad, Fagan y defectos & Matriz \texttt{R-01..R-10} aceptada; \texttt{DEF-01..04} cerrados; 3 vuln.\ transitivas \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \footnotesize
+      \item Nota. Los reportes HTML, archivos \texttt{resultados.xml} y trazas de Playwright residen en \texttt{proyecto/evidencias/corrida-01..03/}.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Respecto a la cobertura de pruebas con \texttt{@vitest/coverage-v8}, los 3 archivos de prueba (\texttt{scoring.test.ts} con 7 casos, \texttt{tlsAndRobots.test.ts} con 4 casos y \texttt{audit-fixture.test.ts} con 2 casos sobre servidor HTTP efímero) cubrieron 1,391 de 1,656 líneas/sentencias (83.99\%), 63 de 67 funciones (94.02\%) y 202 de 259 ramas (77.99\%), alcanzando 97.44\% en el módulo matemático \texttt{src/core/}, 78.52\% en \texttt{src/auditor/} y 75.15\% en \texttt{src/db/}. En dichas pruebas de integración y en el smoke test sobre \texttt{next start}, se verificó el funcionamiento real de Lighthouse CDP móvil (\texttt{measurementSource: lighthouse}), el bloqueo ético por \texttt{robots.txt}, el conteo de atributos \texttt{Set-Cookie}, la verificación en Firefox y la persistencia íntegra en SQLite.
+
+Asimismo, se ejecutó la limpieza de los 21 registros contaminados del defecto \texttt{DEF-03} mediante \texttt{cleanDef03.ts} y se completaron las actas de revisión de pares \texttt{FAGAN-01} y \texttt{FAGAN-02}, que corrigieron cuatro defectos trazables (\texttt{DEF-01}: cierre explícito de sockets \texttt{fetch}; \texttt{DEF-02}: tres enlaces 404 y servidor caído 500; \texttt{DEF-03}: saneamiento de registros DNS fallidos; \texttt{DEF-04}: refactorización modular ISO~5055 de \texttt{browserAudit.ts}, preservación de puertos HTTP efímeros en redirecciones y actualización de \texttt{TC-08}/\texttt{TC-09}). Todas las evidencias están integradas y visibles en vivo en la ruta \texttt{/calidad-propia}.

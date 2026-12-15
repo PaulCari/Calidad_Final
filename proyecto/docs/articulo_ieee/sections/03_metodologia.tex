@@ -1,0 +1,159 @@
+\section{Metodología y Arquitectura del Sistema}
+
+\subsection{Arquitectura modular y contrato de flujo de datos}
+\textit{GovQuality-PE} se implementó como un proyecto monolítico modular en TypeScript (Node.js~24, Next.js~15 y SQLite nativo \texttt{node:sqlite}). Como ilustra la Fig.~\ref{fig:arquitectura}, el flujo de datos articula cinco etapas mapeadas directamente a ISO/IEC~25040:2011:
+
+\begin{figure}[t]
+  \centering
+  % Figura 1 -- editable: cada etapa se declara con \stage{id}{posición}{n}{título}{módulos}{descripción}.
+  \definecolor{figblue}{RGB}{31,56,100}
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    hdr/.style={
+      fill=figblue!14, text width=6.9cm, align=left,
+      inner xsep=4pt, inner ysep=2.8pt
+    },
+    body/.style={
+      fill=white, text width=6.9cm, align=left,
+      inner xsep=4pt, inner ysep=3pt
+    },
+    frame/.style={draw=figblue, line width=0.6pt},
+    badge/.style={
+      circle, fill=figblue, text=white, font=\footnotesize\bfseries,
+      minimum size=0.52cm, inner sep=0pt
+    },
+    arr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.8pt, draw=figblue}
+  ]
+    \newcommand{\stage}[6]{%
+      \node[hdr, #2] (h#1) {\textbf{#4}\hfill\texttt{#5}};
+      \node[body, below=0pt of h#1] (b#1) {\raggedright #6\par};
+      \draw[frame] (h#1.north west) rectangle (b#1.south east);
+      \draw[frame] (h#1.south west) -- (h#1.south east);
+      \node[badge, left=0.14cm of h#1.west] {#3};}
+
+    \stage{1}{anchor=north west, at={(0,0)}}{1}{Especificación y Cortesía}{entities.ts, runAudit.ts}{%
+      Catálogo ($n=25$), consulta previa a \texttt{robots.txt}, \texttt{User-Agent} con contacto (\texttt{mailto:pcaril@unsa.edu.pe}) y concurrencia = 1 por dominio.}
+    \stage{2}{below=0.36cm of b1}{2}{Recolección Multi-Motor y Pasiva}{auditor/}{%
+      Playwright + \texttt{@axe-core/playwright} (WCAG~2.2 A/AA), Lighthouse móvil CDP (o respaldo DOM), compatibilidad móvil/escritorio, TLS~1.2/1.3, cabeceras y \texttt{Set-Cookie}.}
+    \stage{3}{below=0.36cm of b2}{3}{Motor GQM y Sensibilidad}{scoring.ts, summary.ts}{%
+      Normalización 0--100, topes \texttt{T-01}/\texttt{T-02}, media geométrica ponderada y separación de hosting de catálogo vs.\ host efectivo (\texttt{finalUrl}).}
+    \stage{4}{below=0.36cm of b3}{4}{Persistencia Dual}{store.ts, data/raw/}{%
+      Tablas relacionales (\texttt{entities}, \texttt{availability\_probes}, \texttt{audits}) en \texttt{govquality.sqlite} + evidencia JSON cruda auditable y recálculo.}
+    \stage{5}{below=0.36cm of b4}{5}{Visualización y Autoevaluación}{app/, calidad-propia}{%
+      Dashboard comparativo, modal histórico/WCAG, exportación CSV/impresión, disparo \texttt{POST /api/audits/run} y trazabilidad viva \texttt{R-01..R-10}.}
+
+    \draw[arr] (b1.south) -- (h2.north);
+    \draw[arr] (b2.south) -- (h3.north);
+    \draw[arr] (b3.south) -- (h4.north);
+    \draw[arr] (b4.south) -- (h5.north);
+  \end{tikzpicture}
+  \caption{Arquitectura en cinco etapas de GovQuality-PE alineada con ISO/IEC~25040:2011.}
+  \label{fig:arquitectura}
+\end{figure}
+
+El contrato de interfaz entre capas garantiza trazabilidad bidireccional: los módulos recolectores en \texttt{src/auditor/} entregan un objeto tipado de medidas crudas en escala de razón junto con notas de ejecución (\texttt{notes}) e indicador de fuente (\texttt{measurementSource}); la capa \texttt{src/core/scoring.ts} transforma dichas medidas mediante funciones puras en puntuaciones normalizadas $[0,100]$, clasificación de semáforo y banderas \texttt{cappedByT01}/\texttt{cappedByT02}; finalmente, \texttt{src/db/store.ts} persiste tanto las métricas agregadas en SQLite como el registro crudo completo en \texttt{data/raw/*.json} para posibilitar recálculos sin repetir peticiones de red.
+
+\subsection{Cortesía ética y flujo de ejecución de auditoría}
+Dado que numerosos gobiernos locales operan sobre servidores modestos, la plataforma aplica controles estrictos de auditoría no intrusiva definidos por el proyecto: (i) lectura previa de \texttt{robots.txt} en \texttt{checkRobotsAllowsRoot()} mediante \texttt{parseRobotsDisallow()}, deteniendo automáticamente la auditoría cuando la ruta está prohibida; (ii) cabecera \texttt{User-Agent} identificable con dirección de contacto institucional; (iii) concurrencia unitaria por dominio con pausa entre peticiones y tiempo máximo de espera controlado; y (iv) ausencia total de escaneo de puertos, inyección de cargas o intentos de autenticación. La Fig.~\ref{fig:algoritmo_auditoria} formaliza este procedimiento implementado en \texttt{src/auditor/runAudit.ts}.
+
+\begin{figure}[t]
+  \centering
+  \footnotesize
+  \begin{algorithmic}[1]
+    \Require Entidad pública $E$, sondeos previos $\mathcal{P}$, navegador Chromium $B$
+    \Ensure Resultado estructurado \texttt{AuditResult} y nuevo sondeo $p_t$
+    \State $allowed \gets \Call{CheckRobots}{E.\text{url}}$ \Comment{Consulta \texttt{/robots.txt}}
+    \If{$\neg allowed$}
+      \State $p_t \gets \Call{ProbeHTTP}{E}$; \Return \Call{BlockedResult}{$E, \mathcal{P} \cup \{p_t\}$} \Comment{T-02}
+    \EndIf
+    \State $p_t \gets \Call{ProbeHTTP}{E}$ \Comment{Cierra socket vía \texttt{res.body.cancel()}}
+    \State $\mathcal{R} \gets \Call{SummarizeReliability}{\mathcal{P} \cup \{p_t\}}$
+    \State $\mathcal{B} \gets \Call{RunBrowserAudit}{E.\text{url}, B}$ \Comment{axe-core, Perf., Comp., Cookies}
+    \If{\texttt{options.includeSecondaryPage} $\land \mathcal{B}.\text{reachable} \land u_{\text{sec}}$}
+      \State Incorporar violaciones WCAG de $u_{\text{sec}}$ (PTE/TUPA) sin duplicar
+    \EndIf
+    \State $\mathcal{S} \gets \Call{InspectSecurity}{E.\text{url}, \mathcal{B}.\text{finalUrl}, \mathcal{B}.\text{headers}}$
+    \State $(D, I_{\text{global}}, \text{sem}, T_{01}, T_{02}) \gets \Call{GlobalIndex}{\mathcal{B}.\text{reachable}, \mathcal{B}, \mathcal{R}, \mathcal{S}}$
+    \State \Return $(p_t, D, I_{\text{global}}, \text{sem}, \text{raw}, \text{notes})$
+  \end{algorithmic}
+  \caption{Procedimiento pasivo de auditoría con cortesía ética y topes.}
+  \label{fig:algoritmo_auditoria}
+\end{figure}
+
+En su evolución hacia \texttt{v1.1.0}, el colector integró Lighthouse móvil programático (\texttt{lighthouseRunner.ts}) conectado por Chrome DevTools Protocol (CDP) con cálculo de mediana sobre $k$ corridas y respaldo automático DOM/CDP (\texttt{collectDomFallbackPerformance}), verificación de escritorio (\texttt{1366$\times$768}), ejecución multi-motor sobre Chromium y Firefox (y WebKit cuando el entorno dispone de librerías del sistema operativo), análisis de redirecciones HTTP multi-salto preservando puertos efímeros e inspección pasiva de atributos \texttt{Secure}, \texttt{HttpOnly} y \texttt{SameSite} en \texttt{Set-Cookie}. Asimismo, el sistema provee monitoreo continuo programable (\texttt{runDaemon.ts}) y auditoría unitaria en vivo desde la interfaz web mediante \texttt{POST /api/audits/run} con bloqueo ante ejecuciones simultáneas (\texttt{HTTP 409}).
+
+\subsection{Formulación GQM, normalización y análisis de sensibilidad}
+Siguiendo el paradigma Goal-Question-Metric (GQM), cada medida cruda $x$ se transforma al intervalo cerrado $[0, 100]$ mediante interpolación lineal acotada entre un umbral bueno ($B$, equivale a 100) y un umbral malo ($M$, equivale a 0). Para métricas donde valores menores indican mejor comportamiento (LCP, TTFB, CLS, peso total y latencia HTTP) se aplica~\eqref{eq:norm_down}:
+\begin{equation}
+  N_{\downarrow}(x; B, M) =
+  \begin{cases}
+    100, & \text{si } x \le B, \\
+    0, & \text{si } x \ge M, \\
+    100 \cdot \dfrac{M - x}{M - B}, & \text{si } B < x < M,
+  \end{cases}
+  \label{eq:norm_down}
+\end{equation}
+donde un valor faltante o no numérico recibe puntaje $0$. De forma simétrica, para métricas donde valores mayores son deseables (disponibilidad porcentual y cumplimiento ponderado WCAG) rige~\eqref{eq:norm_up}:
+\begin{equation}
+  N_{\uparrow}(x; B, M) =
+  \begin{cases}
+    100, & \text{si } x \ge B, \\
+    0, & \text{si } x \le M, \\
+    100 \cdot \dfrac{x - M}{B - M}, & \text{si } M < x < B,
+  \end{cases}
+  \label{eq:norm_up}
+\end{equation}
+alimentando directamente las cinco dimensiones ISO/IEC~25010:2023 detalladas en la Tabla~\ref{tab:gqm_25010}.
+
+\begin{table*}[t]
+  \caption{Selección ISO/IEC~25010:2023, matriz GQM y umbrales de normalización (escala 0--100).}
+  \label{tab:gqm_25010}
+  \centering
+  \begin{threeparttable}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}L{3.2cm}cL{1.45cm}L{5.85cm}L{2.55cm}L{2.55cm}@{}}
+      \toprule
+      Característica (ISO~25010:2023) & Peso & Escala & Métricas operativas y regla de cálculo & Bueno ($B=100$) & Malo ($M=0$) \\
+      \midrule
+      1. \textit{Interaction Capability} (WCAG~2.2 A/AA) & 25\% & Razón (\%) & Reglas \texttt{axe-core} cumplidas ($P_i$) e incumplidas ($V_i$) ponderadas por impacto $w_i \in \{4,3,2,1\}$ & 100\% & $\le 40$\% \\
+      2. \textit{Performance Efficiency} (Móvil) & 20\% & Razón & LCP (35\%), TTFB (25\%), CLS (20\%) y Peso total transferido en MB (20\%) & LCP $\le 2.5$\,s; TTFB $\le 0.8$\,s; CLS $\le 0.10$; Peso $\le 1.5$\,MB & LCP $\ge 6.0$\,s; TTFB $\ge 3.0$\,s; CLS $\ge 0.40$; Peso $\ge 6.0$\,MB \\
+      3. \textit{Reliability} (Disponibilidad) & 20\% & Razón & Disponibilidad HTTP 2xx/3xx (70\%) y latencia mediana de sondeos (30\%) & Disp.\ $\ge 99.5$\%; Lat.\ $\le 500$\,ms & Disp.\ $\le 80.0$\%; Lat.\ $\ge 4000$\,ms \\
+      4. \textit{Security} (Higiene pasiva) & 20\% & Intervalo & HTTPS+TLS~1.2/1.3 (30), Redir.\ (15), HSTS (15), CSP (15), XCTO (10), Clickjacking (10), Referrer (5), Mixto ($-10$) & 100\,pts & 0\,pts \\
+      5. \textit{Compatibility} (Navegadores) & 15\% & Intervalo & Carga sin error fatal móvil/escritorio (40), \texttt{viewport} (20), sin desbordamiento (25), consola/recursos sin fallos (15) & 100\,pts & 0\,pts \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \footnotesize
+      \item Nota. Se excluyen \textit{Functional Suitability}, \textit{Maintainability}, \textit{Flexibility} y \textit{Safety} en la auditoría externa de portales por requerir acceso interno o requisitos funcionales específicos no observables desde fuera.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table*}
+
+La asignación de pesos globales ($w = [0.25, 0.20, 0.20, 0.20, 0.15]$) prioriza \textit{Interaction Capability} (25\%) al constituir la única dimensión con mandato legal sancionador directo vigente en el Perú mediante la RSGTD N.\textsuperscript{o}~001-2025-PCM/SGTD y la Ley N.\textsuperscript{o}~29973~\cite{rsgtd001_2025,ley29973}. Para el cálculo específico de accesibilidad, el porcentaje ponderado se obtiene mediante~\eqref{eq:acc_raw}:
+\begin{equation}
+  r_{\text{acc}} = 100 \cdot \dfrac{\sum\nolimits_{i} w_i P_i}{\sum\nolimits_{i} w_i (P_i + V_i)}, \qquad S_{\text{acc}} = N_{\uparrow}(r_{\text{acc}}; 100, 40),
+  \label{eq:acc_raw}
+\end{equation}
+donde $w_i \in \{4,3,2,1\}$ representa respectivamente impacto crítico, serio, moderado y menor. En la dimensión de seguridad pasiva rige la regla no compensatoria \textbf{T-01}: si el portal carece de HTTPS, presenta un certificado TLS inválido o negocia un protocolo inferior a TLS~1.2, el puntaje $S_{\text{sec}}$ queda acotado a un máximo de 25 puntos sin importar las restantes cabeceras HTTP. Asimismo, la integración lineal global responde a~\eqref{eq:global_index}:
+\begin{equation}
+  I_{\text{global}} =
+  \begin{cases}
+    0 \;\; (\text{Semáforo ROJO, T-02}), & \text{si inalcanzable}, \\
+    \sum_{k=1}^{5} w_k S_k, & \text{en otro caso},
+  \end{cases}
+  \label{eq:global_index}
+\end{equation}
+clasificando el resultado en semáforo \textsc{Verde} ($I_{\text{global}} \ge 90$), \textsc{Ámbar} ($50 \le I_{\text{global}} < 90$) y \textsc{Rojo} ($I_{\text{global}} < 50$).
+
+Reconociendo como limitación metodológica que la agregación aditiva asume escala de intervalo a partir de medidas crudas en escala de razón ---permitiendo compensación parcial entre dimensiones---, \texttt{scoring.ts} incorpora adicionalmente el índice geométrico ponderado~\eqref{eq:geom_index} y perfiles de sensibilidad (pesos iguales y prioridad accesibilidad al 35\%):
+\begin{equation}
+  I_{\text{geom}} = \exp\Bigl(\sum_{k=1}^{5} w_k \ln\bigl(\max(1, S_k)\bigr)\Bigr),
+  \label{eq:geom_index}
+\end{equation}
+penalizando severamente a las entidades desequilibradas cuyo valor geométrico sirve de contraste directo en \texttt{/api/sensitivity} y \texttt{/calidad-propia}. Finalmente, la capa \texttt{summary.ts} implementa \texttt{isEffectiveGobPeUrl()} para distinguir el alojamiento catalogado inicialmente frente al dominio efectivo resuelto tras redirecciones HTTP (\texttt{finalUrl}).
+
+\subsection{Cohorte piloto y protocolo de aseguramiento propio}
+La evaluación empírica comprende $n=25$ entidades organizadas en dos capas: \emph{Cohorte Arequipa} ($n=14$: Gobierno Regional de Arequipa, las 8 municipalidades provinciales y 5 municipalidades distritales metropolitanas) y \emph{Cohorte Nacional} ($n=11$ gobiernos regionales adicionales). Durante la validación previa del catálogo se verificó que el dominio legado de la Municipalidad Distrital de Cayma (\texttt{municayma.gob.pe}) arrojaba \texttt{HTTP 500 Database Error} y que tres enlaces de \texttt{gob.pe} devolvían \texttt{HTTP 404} (\texttt{DEF-02}), actualizándose hacia los canales institucionales vigentes verificados (\texttt{25/25 HTTP 200}).
+
+Sobre el propio sistema \textit{GovQuality-PE} se aplicó verificación estática estricta ISO/IEC~5055:2021 mediante \texttt{tsc {-}{-}noEmit} y \texttt{eslint src tests} (límites \texttt{complexity <= 15}, \texttt{max-depth <= 4}, \texttt{max-lines-per-function <= 140}, tipado estricto y prohibición de evaluación dinámica \texttt{eval}), pruebas unitarias y de integración en Vitest con cobertura V8, tres corridas E2E consecutivas en Playwright sobre base de datos aislada (\texttt{workers: 1}, \texttt{retries: 0}, trazas activas y reporte JUnit XML) y dos ciclos de inspección formal por pares (método Fagan adaptado).
