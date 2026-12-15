@@ -10,14 +10,16 @@ Plataforma desarrollada para el Trabajo Final de **Calidad de Software (UNSA - F
 * **Jhonatan Arias Quispe:** Aseguramiento de Pruebas (ISO/IEC/IEEE 29119), Análisis Estático (ISO 5055) y Defectos
 
 ## Requisitos previos
-* Node.js 22+ (probado en Node v24.16.0 / v24.19.0 con soporte nativo `node:sqlite`)
+* Node.js 22.19+ (probado en Node v24.16.0 / v24.19.0 con soporte nativo `node:sqlite`; el mínimo lo fija Lighthouse)
 * Navegadores de Playwright (`npx playwright install chromium firefox webkit` para habilitar Chromium, Firefox y fallback controlado de WebKit según librerías del sistema operativo)
+
+Para la exposición, sigue la [guía de demostración práctica](docs/07_Guia_Demostracion_Practica.md): incluye el orden, las terminales, los resultados esperados y el guion para relacionarlos con las normas ISO.
 
 ## Instalación y ejecución reproducible
 ```bash
 cd proyecto
-npm install
-cp .env.example .env   # opcional; configura GOVQUALITY_DATA_DIR si deseas aislar la BD
+npm ci
+# Opcional: export GOVQUALITY_DATA_DIR="$PWD/data-local" para usar otra carpeta de datos
 ```
 
 ### 1. Verificación estática, reglas ISO 5055 y pruebas unitarias/integración
@@ -34,7 +36,7 @@ npm run audit:pilot
 npm run recalc:scores
 npm run quality:snapshot
 ```
-Opcionalmente, para monitoreo periódico programado (cada 6 horas, máximo configurable):
+Opcionalmente, para monitoreo periódico programado (por defecto espera 300 s entre ciclos y realiza una auditoría completa cada 12 ciclos):
 ```bash
 npm run monitor:daemon
 ```
