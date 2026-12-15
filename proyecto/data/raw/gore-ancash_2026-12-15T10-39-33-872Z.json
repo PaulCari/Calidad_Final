@@ -1,0 +1,79 @@
+{
+  "auditId": "e1191943-7264-42f9-9a8b-7504c7cb28d9",
+  "entityId": "gore-ancash",
+  "executedAt": "2026-12-15T10:39:33.872Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/regionancash",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 78.37,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 81.48,
+    "performanceEfficiency": 100,
+    "reliability": 30,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 56,
+      "violationsWeighted": 7,
+      "passesCount": 25,
+      "violationsCount": 2,
+      "incompleteCount": 8,
+      "inapplicableCount": 33,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 4
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.186,
+      "lcpSec": 1.088,
+      "cls": 0.047,
+      "pageWeightMb": 1.467
+    },
+    "reliability": {
+      "probesTotal": 4,
+      "probesOk": 3,
+      "availabilityPct": 75,
+      "medianLatencyMs": 470,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

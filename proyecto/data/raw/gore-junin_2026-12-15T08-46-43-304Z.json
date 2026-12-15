@@ -1,0 +1,66 @@
+{
+  "auditId": "f84ce67d-daa9-459d-99aa-22e2bebb61e3",
+  "entityId": "gore-junin",
+  "executedAt": "2026-12-15T08:46:43.304Z",
+  "reachable": false,
+  "finalUrl": "https://www.regionjunin.gob.pe",
+  "cappedByT01": false,
+  "cappedByT02": true,
+  "globalScore": 0,
+  "semaphore": "ROJO",
+  "dimensions": {
+    "interactionCapability": 0,
+    "performanceEfficiency": 0,
+    "reliability": 24.56,
+    "security": 0,
+    "compatibility": 0
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 0,
+      "violationsWeighted": 0,
+      "passesCount": 0,
+      "violationsCount": 0,
+      "incompleteCount": 0,
+      "inapplicableCount": 0,
+      "topViolations": []
+    },
+    "performance": {
+      "lcpSec": null,
+      "ttfbSec": null,
+      "cls": null,
+      "pageWeightMb": null
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 2,
+      "availabilityPct": 66.67,
+      "medianLatencyMs": 1135,
+      "lastStatusCode": null,
+      "errorType": "fetch failed"
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": false,
+      "tlsProtocol": null,
+      "tlsDaysRemaining": null,
+      "redirectsHttpToHttps": false,
+      "hasHsts": false,
+      "hasCsp": false,
+      "hasXContentTypeOptions": false,
+      "hasClickjackingProtection": false,
+      "hasReferrerPolicy": false,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": false,
+      "hasViewportMeta": false,
+      "noHorizontalOverflowMobile": false,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 0
+    }
+  },
+  "notes": [
+    "Navegación fallida o bloqueada: page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.regionjunin.gob.pe/\nCall log:\n\u001b[2m  - navigating to \"https://www.regionjunin.gob.pe/\", waiting until \"load\"\u001b[22m\n"
+  ]
+}

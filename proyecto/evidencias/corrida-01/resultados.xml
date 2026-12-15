@@ -1,0 +1,18 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="4.3765540000000005">
+<testsuite name="dashboard.spec.ts" timestamp="2026-12-15T11:29:49.703Z" hostname="" tests="2" failures="0" skipped="0" time="1.133" errors="0">
+<testcase name="TC-07 y TC-08: Tablero GovQuality-PE y Calidad Propia › TC-07 carga KPIs, filtra cohorte Arequipa y abre informe detallado" classname="dashboard.spec.ts" time="0.786">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|test-results\dashboard-TC-07-y-TC-08-Ta-3e74c-pa-y-abre-informe-detallado\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-07 y TC-08: Tablero GovQuality-PE y Calidad Propia › TC-08 navega a Calidad del Sistema Propio y muestra trazabilidad" classname="dashboard.spec.ts" time="0.347">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|test-results\dashboard-TC-07-y-TC-08-Ta-54507-opio-y-muestra-trazabilidad\trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,36 @@
+{
+  "name": "govquality-pe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma de evaluación automatizada y continua de la calidad técnica de portales web subnacionales del Perú (ISO/IEC 25010:2023, ISO/IEC 25040, WCAG 2.2)",
+  "scripts": {
+    "dev": "next dev -p 3050",
+    "build": "next build",
+    "start": "next start -p 3050",
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "audit:pilot": "tsx src/cli/runPilot.ts",
+    "probe:availability": "tsx src/cli/runAvailability.ts",
+    "test:unit": "vitest run tests/unit tests/integration",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "next": "^15.3.0",
+    "playwright": "^1.52.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.24.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.29.0",
+    "vitest": "^3.1.1"
+  }
+}

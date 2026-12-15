@@ -1,0 +1,79 @@
+{
+  "auditId": "61404d31-2c77-4f1c-b8ec-37e4148de06b",
+  "entityId": "gore-la-libertad",
+  "executedAt": "2026-12-15T10:41:37.647Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/regionlalibertad",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 92.77,
+  "semaphore": "VERDE",
+  "dimensions": {
+    "interactionCapability": 83.09,
+    "performanceEfficiency": 100,
+    "reliability": 100,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 62,
+      "violationsWeighted": 7,
+      "passesCount": 27,
+      "violationsCount": 2,
+      "incompleteCount": 9,
+      "inapplicableCount": 31,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 5
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.182,
+      "lcpSec": 1.012,
+      "cls": 0,
+      "pageWeightMb": 1.481
+    },
+    "reliability": {
+      "probesTotal": 4,
+      "probesOk": 4,
+      "availabilityPct": 100,
+      "medianLatencyMs": 313,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

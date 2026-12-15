@@ -1,0 +1,86 @@
+{
+  "auditId": "67af13bd-09cc-44d8-b885-30c36930c156",
+  "entityId": "md-paucarpata",
+  "executedAt": "2026-12-15T08:18:11.720Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/munipaucarpata",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 91.29,
+  "semaphore": "VERDE",
+  "dimensions": {
+    "interactionCapability": 77.17,
+    "performanceEfficiency": 100,
+    "reliability": 100,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 63,
+      "violationsWeighted": 10,
+      "passesCount": 27,
+      "violationsCount": 3,
+      "incompleteCount": 9,
+      "inapplicableCount": 31,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Links must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 1
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.291,
+      "lcpSec": 1.144,
+      "cls": 0.039,
+      "pageWeightMb": 1.471
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 332,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

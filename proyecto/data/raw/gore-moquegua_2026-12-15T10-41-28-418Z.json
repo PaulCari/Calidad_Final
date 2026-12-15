@@ -1,0 +1,79 @@
+{
+  "auditId": "7d71c0d1-2bd9-47ca-a917-7f61c59e2c0d",
+  "entityId": "gore-moquegua",
+  "executedAt": "2026-12-15T10:41:28.418Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/regionmoquegua",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 92.65,
+  "semaphore": "VERDE",
+  "dimensions": {
+    "interactionCapability": 82.59,
+    "performanceEfficiency": 100,
+    "reliability": 100,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 60,
+      "violationsWeighted": 7,
+      "passesCount": 26,
+      "violationsCount": 2,
+      "incompleteCount": 9,
+      "inapplicableCount": 32,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 5
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.18,
+      "lcpSec": 1.02,
+      "cls": 0.039,
+      "pageWeightMb": 1.472
+    },
+    "reliability": {
+      "probesTotal": 4,
+      "probesOk": 4,
+      "availabilityPct": 100,
+      "medianLatencyMs": 338,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

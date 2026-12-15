@@ -1,0 +1,64 @@
+{
+  "auditId": "b8d005ec-0e68-4235-8f95-c873726d95a7",
+  "entityId": "mp-condesuyos",
+  "executedAt": "2026-12-15T08:16:46.100Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/municondesuyos",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 97,
+  "semaphore": "VERDE",
+  "dimensions": {
+    "interactionCapability": 100,
+    "performanceEfficiency": 100,
+    "reliability": 100,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 54,
+      "violationsWeighted": 0,
+      "passesCount": 25,
+      "violationsCount": 0,
+      "incompleteCount": 8,
+      "inapplicableCount": 33,
+      "topViolations": []
+    },
+    "performance": {
+      "ttfbSec": 0.224,
+      "lcpSec": 1.216,
+      "cls": 0.039,
+      "pageWeightMb": 1.451
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 184,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,107 @@
+{
+  "auditId": "fc1d5be7-5c90-4a49-85d5-de1605d1b092",
+  "entityId": "mp-arequipa",
+  "executedAt": "2026-12-15T08:15:15.581Z",
+  "reachable": true,
+  "finalUrl": "https://www.muniarequipa.gob.pe/",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 63.81,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 63.37,
+    "performanceEfficiency": 43.27,
+    "reliability": 91.57,
+    "security": 30,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 71,
+      "violationsWeighted": 20,
+      "passesCount": 32,
+      "violationsCount": 6,
+      "incompleteCount": 1,
+      "inapplicableCount": 31,
+      "topViolations": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "description": "Elements must only use supported ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr?application=playwright",
+          "nodesCount": 2
+        },
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "description": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+          "nodesCount": 2
+        },
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "description": "Elements must only use permitted ARIA attributes",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=playwright",
+          "nodesCount": 2
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 4
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Links must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 55
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "description": "Scrollable region must have keyboard access",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright",
+          "nodesCount": 1
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.952,
+      "lcpSec": 8.872,
+      "cls": 0,
+      "pageWeightMb": 27.482
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 1483,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.3",
+      "tlsDaysRemaining": 73,
+      "redirectsHttpToHttps": false,
+      "hasHsts": false,
+      "hasCsp": false,
+      "hasXContentTypeOptions": false,
+      "hasClickjackingProtection": false,
+      "hasReferrerPolicy": false,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 0
+    }
+  },
+  "notes": []
+}

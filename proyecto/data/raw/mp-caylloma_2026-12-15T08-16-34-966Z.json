@@ -1,0 +1,86 @@
+{
+  "auditId": "bc017dde-8dc1-47d7-9bca-80a49be5eda0",
+  "entityId": "mp-caylloma",
+  "executedAt": "2026-12-15T08:16:34.966Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/municaylloma",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 90.68,
+  "semaphore": "VERDE",
+  "dimensions": {
+    "interactionCapability": 75.49,
+    "performanceEfficiency": 100,
+    "reliability": 99.03,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 58,
+      "violationsWeighted": 10,
+      "passesCount": 26,
+      "violationsCount": 3,
+      "incompleteCount": 8,
+      "inapplicableCount": 31,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "definition-list",
+          "impact": "serious",
+          "description": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/definition-list?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 1
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.177,
+      "lcpSec": 2.42,
+      "cls": 0.039,
+      "pageWeightMb": 1.462
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 613,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

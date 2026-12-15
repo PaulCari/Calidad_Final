@@ -1,0 +1,79 @@
+{
+  "auditId": "d208749d-3164-40a8-a12e-e8f65b837548",
+  "entityId": "gore-cusco",
+  "executedAt": "2026-12-15T08:18:20.850Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/regioncusco",
+  "cappedByT01": true,
+  "cappedByT02": false,
+  "globalScore": 78.76,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 84.02,
+    "performanceEfficiency": 100,
+    "reliability": 100,
+    "security": 25,
+    "compatibility": 85
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 66,
+      "violationsWeighted": 7,
+      "passesCount": 29,
+      "violationsCount": 2,
+      "incompleteCount": 9,
+      "inapplicableCount": 29,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 5
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.193,
+      "lcpSec": 1.192,
+      "cls": 0.062,
+      "pageWeightMb": 1.48
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 381,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": false,
+      "tlsProtocol": null,
+      "tlsDaysRemaining": null,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 7,
+      "failedRequestsCount": 8
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,93 @@
+{
+  "auditId": "c6ee079e-0375-4cbd-9e2f-9e521f0fb633",
+  "entityId": "gore-junin",
+  "executedAt": "2026-12-15T10:41:55.932Z",
+  "reachable": true,
+  "finalUrl": "https://www.regionjunin.gob.pe/index.php",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 64.9,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 68.6,
+    "performanceEfficiency": 36.8,
+    "reliability": 96.94,
+    "security": 30,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 56,
+      "violationsWeighted": 13,
+      "passesCount": 26,
+      "violationsCount": 4,
+      "incompleteCount": 2,
+      "inapplicableCount": 36,
+      "topViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "description": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+          "nodesCount": 4
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 12
+        },
+        {
+          "id": "frame-title",
+          "impact": "serious",
+          "description": "Frames must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Links must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.406,
+      "lcpSec": 12.28,
+      "cls": 0.223,
+      "pageWeightMb": 11.236
+    },
+    "reliability": {
+      "probesTotal": 4,
+      "probesOk": 4,
+      "availabilityPct": 100,
+      "medianLatencyMs": 857,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.3",
+      "tlsDaysRemaining": 55,
+      "redirectsHttpToHttps": false,
+      "hasHsts": false,
+      "hasCsp": false,
+      "hasXContentTypeOptions": false,
+      "hasClickjackingProtection": false,
+      "hasReferrerPolicy": false,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 3
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,107 @@
+{
+  "auditId": "d25687b9-d131-4853-ae19-3401e35342f1",
+  "entityId": "md-cerro-colorado",
+  "executedAt": "2026-12-15T08:17:45.359Z",
+  "reachable": true,
+  "finalUrl": "https://mdcc.gob.pe/",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 69.25,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 62.75,
+    "performanceEfficiency": 59.36,
+    "reliability": 99.71,
+    "security": 45,
+    "compatibility": 85
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 66,
+      "violationsWeighted": 19,
+      "passesCount": 30,
+      "violationsCount": 6,
+      "incompleteCount": 2,
+      "inapplicableCount": 32,
+      "topViolations": [
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "description": "Images must have alternative text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=playwright",
+          "nodesCount": 3
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 5
+        },
+        {
+          "id": "frame-title",
+          "impact": "serious",
+          "description": "Frames must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Links must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 26
+        },
+        {
+          "id": "list",
+          "impact": "serious",
+          "description": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/list?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "description": "All touch targets must be 24px large, or leave sufficient space",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright",
+          "nodesCount": 2
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.492,
+      "lcpSec": 4.564,
+      "cls": 0,
+      "pageWeightMb": 14.594
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 534,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.3",
+      "tlsDaysRemaining": 73,
+      "redirectsHttpToHttps": true,
+      "hasHsts": false,
+      "hasCsp": false,
+      "hasXContentTypeOptions": false,
+      "hasClickjackingProtection": false,
+      "hasReferrerPolicy": false,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 7,
+      "failedRequestsCount": 0
+    }
+  },
+  "notes": []
+}

@@ -1,0 +1,100 @@
+{
+  "auditId": "fbf980a5-063d-432c-becb-52bdf69ab4d3",
+  "entityId": "mp-islay",
+  "executedAt": "2026-12-15T08:16:54.873Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/muniislaymollendo",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 85.91,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 65.86,
+    "performanceEfficiency": 100,
+    "reliability": 98.46,
+    "security": 85,
+    "compatibility": 85
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 66,
+      "violationsWeighted": 17,
+      "passesCount": 28,
+      "violationsCount": 5,
+      "incompleteCount": 8,
+      "inapplicableCount": 29,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "description": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/button-name?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "definition-list",
+          "impact": "serious",
+          "description": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/definition-list?application=playwright",
+          "nodesCount": 2
+        },
+        {
+          "id": "frame-title",
+          "impact": "serious",
+          "description": "Frames must have an accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-title?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 5
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.248,
+      "lcpSec": 2.032,
+      "cls": 0.098,
+      "pageWeightMb": 1.478
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 680,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 12,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}

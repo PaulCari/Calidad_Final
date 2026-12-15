@@ -1,0 +1,86 @@
+{
+  "auditId": "d339ce5a-632a-4cf7-8747-834d5a687bed",
+  "entityId": "gore-arequipa",
+  "executedAt": "2026-12-15T08:15:03.104Z",
+  "reachable": true,
+  "finalUrl": "https://www.gob.pe/regionarequipa",
+  "cappedByT01": false,
+  "cappedByT02": false,
+  "globalScore": 88.45,
+  "semaphore": "AMBAR",
+  "dimensions": {
+    "interactionCapability": 76.53,
+    "performanceEfficiency": 87.2,
+    "reliability": 99.41,
+    "security": 85,
+    "compatibility": 100
+  },
+  "raw": {
+    "accessibility": {
+      "passesWeighted": 61,
+      "violationsWeighted": 10,
+      "passesCount": 27,
+      "violationsCount": 3,
+      "incompleteCount": 8,
+      "inapplicableCount": 31,
+      "topViolations": [
+        {
+          "id": "aria-valid-attr",
+          "impact": "critical",
+          "description": "ARIA attributes must conform to valid names",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr?application=playwright",
+          "nodesCount": 1
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Links must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 2
+        },
+        {
+          "id": "listitem",
+          "impact": "serious",
+          "description": "<li> elements must be contained in a <ul> or <ol>",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/listitem?application=playwright",
+          "nodesCount": 4
+        }
+      ]
+    },
+    "performance": {
+      "ttfbSec": 0.196,
+      "lcpSec": 3.78,
+      "cls": 0.039,
+      "pageWeightMb": 1.469
+    },
+    "reliability": {
+      "probesTotal": 3,
+      "probesOk": 3,
+      "availabilityPct": 100,
+      "medianLatencyMs": 569,
+      "lastStatusCode": 200,
+      "errorType": null
+    },
+    "security": {
+      "usesHttps": true,
+      "tlsValid": true,
+      "tlsProtocol": "TLSv1.2",
+      "tlsDaysRemaining": 67,
+      "redirectsHttpToHttps": false,
+      "hasHsts": true,
+      "hasCsp": true,
+      "hasXContentTypeOptions": true,
+      "hasClickjackingProtection": true,
+      "hasReferrerPolicy": true,
+      "hasMixedContent": false
+    },
+    "compatibility": {
+      "loadedWithoutFatal": true,
+      "hasViewportMeta": true,
+      "noHorizontalOverflowMobile": true,
+      "severeConsoleErrors": 0,
+      "failedRequestsCount": 1
+    }
+  },
+  "notes": []
+}
