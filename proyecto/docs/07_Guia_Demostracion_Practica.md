@@ -1,208 +1,169 @@
-# Guía operativa para la demostración de GovQuality-PE
+# Ejecutar GovQuality-PE y mostrar los resultados del artículo IEEE
 
-**Secuencia:** preparar una copia de exposición → levantar Next.js → mostrar el piloto y exportar un informe → recalcular la sensibilidad → auditar un portal en vivo → generar y presentar las evidencias de calidad del sistema.
+**Recorrido:** levantar la aplicación real → mostrar el ranking, las cohortes y el alojamiento → abrir informes → comprobar los agregados del piloto → presentar la sensibilidad y el aseguramiento propio.
 
-La demostración arranca con la **línea base del 15 de diciembre de 2026**, incluida en el repositorio: 25 portales auditados y 26 registros de auditoría. Muéstrala antes de lanzar una auditoría nueva, porque el tablero resume la última auditoría de cada entidad. Puedes ensayar todos los pasos; en la exposición conviene llevar la instalación y la compilación listas.
+El [artículo IEEE](articulo_ieee/main.pdf), en su [sección de resultados](articulo_ieee/sections/04_resultados.tex), distingue el **piloto del 15 de diciembre de 2026** (`cdp-pre-v1.1`) de las pruebas de las extensiones de **v1.1.0**. Para mostrar las cifras publicadas, levanta GovQuality-PE directamente desde `Calidad_Final/proyecto/` con `data/govquality.sqlite`. El tablero toma la última auditoría por entidad; al pulsar **Auditar**, ejecutar el piloto o lanzar el monitor se añaden observaciones nuevas. Presenta primero los resultados publicados a partir de los datos entregados.
 
-## 1. Preparar el entorno y los datos
+## 1. Arrancar la aplicación
 
-**Objetivo:** ejecutar la versión entregada con sus datos reales y generar las evidencias de la exposición en una copia independiente.
+**Objetivo:** abrir el tablero y la API de la instalación real, usando la base incluida.
 
-**Requisitos:** Linux con Bash, Git, `tar`, `curl`, Node.js y npm; un navegador para ver el tablero y guardar PDF. Usa **Node.js 24.16.0** (versión verificada) o una versión compatible con el *lockfile*: Lighthouse 13.8.0 requiere **Node.js ≥ 22.19.0**. Se requiere acceso a npm y a las descargas de Playwright durante la preparación, y salida a los portales peruanos para la auditoría en vivo. Reserva el puerto `3050` para el tablero, `3051` para Playwright y `9323` para el reporte HTML.
-
-**Comando — terminal A, desde la raíz del repositorio `Calidad_Final/`:**
+**Comando — terminal A, desde la raíz `Calidad_Final/`:**
 
 ```bash
-bash
-```
-
-Dentro de Bash, en la misma terminal:
-
-```bash
-set -o pipefail
+cd proyecto
 node --version
 npm --version
-node -e 'const {DatabaseSync}=require("node:sqlite"); new DatabaseSync(":memory:").close(); console.log("SQLite OK")'
-git log -1 --oneline
+test -s data/govquality.sqlite && npm ci && npm run build &&
+  GOVQUALITY_DATA_DIR="$PWD/data" npm run start -- --hostname 127.0.0.1
 ```
 
-Con `SQLite OK` confirmado, ejecuta:
+Haz `npm ci` durante la preparación; si ya instalaste las dependencias del `package-lock.json`, puedes omitirlo. Usa Node.js 24.16.0 (verificado; Lighthouse requiere al menos 22.19.0) y npm. No se necesitan credenciales, archivo `.env`, servidor de base de datos ni navegadores de Playwright para **consultar** el piloto. La instalación sí necesita acceso a npm.
+
+**Acción:** deja A abierta al aparecer `Ready`. Abre el [Tablero de Portales](http://127.0.0.1:3050/). En otra terminal, **B**, entra desde `Calidad_Final/` con `cd proyecto` y comprueba:
 
 ```bash
-DEMO_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/govquality-demo.XXXXXX")" &&
-git archive HEAD proyecto | tar -x -C "$DEMO_ROOT" &&
-cd "$DEMO_ROOT/proyecto" &&
-mv evidencias evidencias-linea-base &&
-mkdir -p evidencias/demo &&
-export DEMO_PROJECT="$PWD" &&
-export GOVQUALITY_DATA_DIR="$DEMO_PROJECT/data" &&
-printf 'Copia estas dos líneas en la terminal B:\nexport DEMO_PROJECT=%q\nexport GOVQUALITY_DATA_DIR="$DEMO_PROJECT/data"\n' "$DEMO_PROJECT" &&
-npm ci &&
-npx playwright install chromium firefox webkit
-```
-
-**Acción:** conserva la línea `export DEMO_PROJECT=…` que imprime el comando. En una **terminal B independiente**, entra a Bash (`bash`), pega las dos líneas impresas y ejecuta `cd "$DEMO_PROJECT"`. Usa A para servir la aplicación y B para el resto de los comandos.
-
-**Resultado esperado:** dependencias del `package-lock.json` instaladas y copia con `data/govquality.sqlite`, `data/raw/` y `evidencias-linea-base/`. Si Playwright informa bibliotecas faltantes para Chromium o Firefox, en una distribución Debian/Ubuntu compatible ejecuta desde `$DEMO_PROJECT` `npx playwright install-deps chromium firefox` (puede pedir permisos de administrador) y repite la instalación de navegadores. Chromium es necesario para el flujo principal; Firefox se usa en la prueba de integración y el chequeo WebKit admite degradación si faltan bibliotecas del host.
-
-**Explicación:** el sistema actual consta de Next.js (UI y API REST), recolectores invocados por la API o por CLI y SQLite embebido (`node:sqlite`), con respaldo JSON. Se usa el contenido versionado de `HEAD` como línea base de configuración (NTP-ISO/IEC 12207:2016). No se necesitan credenciales, claves API, `.env`, Docker, PostgreSQL, Redis ni un *worker* separado para abrir el tablero. `GOVQUALITY_DATA_DIR` apunta a la misma copia para Next.js y las CLI; `PW_EVIDENCE_DIR` se asigna por cada corrida E2E.
-
-## 2. Compilar y levantar el tablero
-
-**Objetivo:** arrancar el producto en modo producción y comprobar que la aplicación responde.
-
-**Comando — terminal A, desde `$DEMO_PROJECT`:**
-
-```bash
-cd "$DEMO_PROJECT"
-npm run build && npm run start -- --hostname 127.0.0.1
-```
-
-Cuando aparezca `Ready`, comprueba la API en **B**, desde `$DEMO_PROJECT`:
-
-```bash
-cd "$DEMO_PROJECT"
 curl -fsS http://127.0.0.1:3050/api/health
 ```
 
-**Acción:** deja A ejecutándose. Abre [Tablero de Portales](http://127.0.0.1:3050/).
+**Resultado y explicación:** la API devuelve `"status":"ok"` y el tablero muestra **25/25**. Es el último tramo del flujo de **ISO/IEC 25040** descrito en la metodología: las observaciones persistidas en SQLite se exponen por API y se presentan en el tablero.
 
-**Resultado esperado:** la API devuelve `status: "ok"`, `service: "govquality-pe"` y una marca de tiempo. En el tablero se ve `25 / 25`, promedio `85.0 / 100` redondeado desde `84.95`, y **14 verdes, 11 ámbar y 0 rojos**. Si el puerto `3050` está ocupado, detén la instancia anterior de GovQuality-PE antes de arrancar esta copia.
+## 2. Presentar la comparación de cohortes y alojamiento
 
-**Explicación:** `/api/health` verifica que Next.js responde; los indicadores del tablero verifican además que la aplicación lee la línea base SQLite. ISO/IEC 25040 da la estructura de evaluación: establecer requisitos, especificar, diseñar, ejecutar y concluir. El tablero presenta el resultado de esa última actividad.
+**Objetivo:** reproducir la tabla de indicadores agregados del artículo desde el tablero y confirmar las cifras sin el redondeo de la interfaz.
 
-## 3. Mostrar el ranking, el informe y las exportaciones
-
-**Objetivo:** demostrar que una persona puede pasar del ranking general a un hallazgo verificable y guardar los resultados.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`:**
+**Comando — terminal B, en `proyecto/`:**
 
 ```bash
-cd "$DEMO_PROJECT"
+curl -fsS http://127.0.0.1:3050/api/entities |
+  node -e 'const {summary,items}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(summary); console.table(items.filter(({entity,latestAudit})=>entity.hostingType==="propio" && latestAudit && ["gob.pe","www.gob.pe"].includes(new URL(latestAudit.finalUrl).hostname)).map(({entity,latestAudit})=>({entidad:entity.name,catalogo:entity.hostingType,hostFinal:new URL(latestAudit.finalUrl).hostname})));'
+```
+
+**Acción:** señala las tarjetas **Cobertura Piloto**, **Promedio Global**, **Semáforo de Calidad** y **Alojamiento gob.pe vs. Propio**. Cambia el filtro de cohorte a **Solo Arequipa** y después a **Solo Otras Regiones** para mostrar las 14 y 11 entidades. Usa **Todas** para regresar al ranking completo. Los filtros cambian las filas del ranking; las tarjetas siguen mostrando los indicadores del conjunto completo. Para probar la diferencia de alojamiento, busca `Áncash` y abre su informe: figura como `propio` y su URL final es `www.gob.pe`.
+
+**Resultado esperado:**
+
+| Indicador del artículo | Valor exacto |
+| --- | ---: |
+| Promedio global | **84.95/100** (el tablero muestra `85.0`) |
+| Verde / Ámbar / Rojo | **14 / 11 / 0** |
+| Arequipa / otros gobiernos regionales | **82.03 / 88.68** |
+| `gob.pe` / propio según catálogo | **92.13 / 75.82** (brecha de **16.31**) |
+| `gob.pe` / propio según URL final | **91.40 / 68.37** (18 y 7 entidades; brecha de **23.03**) |
+
+**Explicación:** la segunda comparación usa el host resuelto tras redirecciones. Áncash, Caylloma, Yanahuara e Islay cambian de grupo. Es una diferencia observada en las 25 entidades del piloto.
+
+## 3. Mostrar el ranking, un informe y la evidencia cruda
+
+**Objetivo:** relacionar la tabla de 25 entidades del artículo con las observaciones que sustentan cada puntaje.
+
+**Comando — terminal B, en `proyecto/`:**
+
+```bash
 curl -fsS http://127.0.0.1:3050/api/entities/mp-arequipa |
-  node -e 'const {entity,history,probes}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); const {auditId,executedAt,globalScore}=history[0]; console.log({id:entity.id,auditId,executedAt,globalScore,sondeos:probes.length});'
-printf 'Carpeta para guardar el CSV y el PDF: %s\n' "$DEMO_PROJECT/evidencias/demo"
+  node -e 'const {history:[a]}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log({auditId:a.auditId,executedAt:a.executedAt,globalScore:a.globalScore,performance:a.raw.performance,security:a.dimensions.security});'
 ```
 
-**Acción:**
+**Acción:** en `/`, deja **Orden: Mayor a menor** y muestra a **Municipalidad Provincial de Condesuyos** al inicio. Si deseas mostrar el extremo inferior, cambia a **Menor a mayor**: empieza **Municipalidad Distrital de J. L. Bustamante y Rivero**. Busca **Municipalidad Provincial de Arequipa**, abre **Ver informe** y señala **Rendimiento Móvil**, las **5 Dimensiones ISO/IEC 25010:2023**, **Higiene de Seguridad y Compatibilidad** y **Hallazgos de Accesibilidad WCAG 2.2**. Pulsa **Ver evidencia JSON cruda** para cotejar el ID, la fecha y las métricas. Si quieres guardar evidencia, **Imprimir / PDF** abre el diálogo del navegador y **Exportar CSV** descarga las filas filtradas, con puntajes y fecha. Limpia los filtros antes de exportar las 25.
 
-1. En `/`, señala **Cobertura Piloto**, **Semáforo de Calidad** y **Alojamiento gob.pe vs. Propio**. En la última tarjeta, contrasta el alojamiento catalogado con el dominio efectivo según la URL final.
-2. Selecciona **Solo Arequipa**, pulsa **Orden: Mayor a menor** para pasar a **Menor a mayor** y pulsa **Exportar CSV**. Guarda `govquality-pe-resultados.csv` en la carpeta impresa. Si el navegador descarga automáticamente, muévelo desde **Descargas** a esa carpeta.
-3. En la fila **Municipalidad Provincial de Arequipa**, pulsa **Ver informe**. Muestra fecha UTC, índice y cinco dimensiones; señala `button-name` o `color-contrast` en **Hallazgos de Accesibilidad WCAG 2.2**. Muestra también **Rendimiento Móvil**, **Higiene de Seguridad y Compatibilidad** y **Tendencia Temporal y Sondeos Continuos**.
-4. Pulsa **Ver evidencia JSON cruda** y compara `auditId`, `executedAt` y `globalScore` con la terminal. Pulsa **Imprimir / PDF**, elige **Guardar como PDF** en el navegador y guarda `informe-mp-arequipa.pdf` en `evidencias/demo/`. Cierra el informe.
+**Resultado y explicación:** Condesuyos tiene **97.00** y Bustamante y Rivero **61.32**. La MP de Arequipa tiene **63.81**, LCP de **8.872 s**, peso de **27.482 MB** y seguridad pasiva de **30/100**. El artículo redondea LCP y peso a **8.87 s** y **27.48 MB**. `button-name` y `color-contrast` son ejemplos visibles en su informe. Las cinco dimensiones proceden de **ISO/IEC 25010:2023** y las métricas se normalizan con GQM e **ISO/IEC 25023** como referencia. El CSV no incluye LCP ni peso: consúltalos en el informe o el JSON. Estos datos históricos se recogieron antes de las extensiones de v1.1.0; la etiqueta `measurementSource: lighthouse` corresponde a las pruebas posteriores.
 
-**Resultado esperado:** aparecen **14 filas** tras filtrar, con **Municipalidad Distrital de J. L. Bustamante y Rivero** primero (`61.3`, ámbar). El CSV contiene las 14 filas en ese orden más la cabecera, con ID, puntajes, semáforo y fecha. El informe provincial muestra `63.8 / 100` en pantalla (`63.81` en JSON), fecha `2026-12-15 08:15:15 UTC`, tres sondeos en la línea base y los hallazgos de accesibilidad. La vista de impresión presenta el informe de la entidad.
+## 4. Comprobar medianas, sondeos y brechas que el tablero no agrega
 
-**Explicación:** ISO/IEC 25010:2023 aporta las **cinco características observables usadas de un total de nueve**: capacidad de interacción (25 %, centrada en accesibilidad), eficiencia de desempeño (20 %), fiabilidad (20 %), seguridad pasiva (20 %) y compatibilidad (15 %). En el enfoque GQM del proyecto, con ISO/IEC 25023 como referencia de medición, LCP/TTFB/CLS/peso, proporción de sondeos HTTP exitosos y latencia, controles HTTPS/TLS y cabeceras, y pruebas de renderizado se traducen a dimensiones de 0–100. `axe-core` aporta hallazgos automáticos WCAG 2.2 A/AA; la conformidad completa requiere revisión manual, por ejemplo del orden de foco. Los indicadores de higiene externa tampoco constituyen una evaluación de un SGSI (ISO/IEC 27001).
+**Objetivo:** cotejar la figura de promedios por dimensión, las medianas y los 87 sondeos con el mismo SQLite que sirve la aplicación. El comando abre la base en modo de solo lectura.
 
-## 4. Recalcular y explicar la sensibilidad GQM
-
-**Objetivo:** comprobar cómo cambia el índice al aplicar otros pesos o una agregación geométrica sobre las mismas auditorías.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`, antes de la auditoría en vivo:**
+**Comando — terminal B, en `proyecto/`:**
 
 ```bash
-cd "$DEMO_PROJECT"
-npm run recalc:scores &&
+node --input-type=module <<'NODE'
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('data/govquality.sqlite', { readOnly: true });
+const latest = db.prepare(`
+  SELECT e.cohort, a.raw_json
+  FROM entities e
+  JOIN audits a ON a.audit_id = (
+    SELECT audit_id FROM audits WHERE entity_id = e.id
+    ORDER BY executed_at DESC LIMIT 1
+  )
+`).all().map(({ cohort, raw_json }) => ({ cohort, audit: JSON.parse(raw_json) }));
+const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+function median(values) {
+  const cents = values.map(value => Math.round(value * 100)).sort((a, b) => a - b);
+  return Math.round((cents[Math.floor((cents.length - 1) / 2)] + cents[Math.floor(cents.length / 2)]) / 2) / 100;
+}
+console.table(['total', 'arequipa', 'regiones'].map(cohort => {
+  const scores = latest.filter(row => cohort === 'total' || row.cohort === cohort).map(row => row.audit.globalScore);
+  return { cohort, portales: scores.length, promedio: mean(scores).toFixed(2), mediana: median(scores).toFixed(2) };
+}));
+console.table(db.prepare(`
+  SELECT (SELECT COUNT(*) FROM audits) AS auditorias, COUNT(*) AS sondeos,
+    SUM(ok) AS exitosos, ROUND(AVG(latency_ms), 2) AS latencia_media_ms
+  FROM availability_probes
+`).all());
+console.table(Object.keys(latest[0].audit.dimensions).map(dimension => ({
+  dimension, promedio: mean(latest.map(row => row.audit.dimensions[dimension])).toFixed(2),
+})));
+const rules = new Map();
+for (const { audit } of latest) {
+  for (const rule of new Set(audit.raw.accessibility.topViolations.map(v => v.id))) {
+    rules.set(rule, (rules.get(rule) ?? 0) + 1);
+  }
+}
+console.table([...rules].sort((a, b) => b[1] - a[1]).map(([regla, portales]) => ({ regla, portales })));
+const security = latest.map(row => row.audit.raw.security);
+console.log({
+  tlsValido: security.filter(row => row.tlsValid).length,
+  sinHsts: security.filter(row => !row.hasHsts).length,
+  sinCsp: security.filter(row => !row.hasCsp).length,
+  sinRedireccionHttpAHttps: security.filter(row => !row.redirectsHttpToHttps).length,
+});
+db.close();
+NODE
+```
+
+**Acción, resultado y explicación:** señala las medianas **91.29** global, **87.17** en Arequipa y **92.65** en Regiones. Hay **26 auditorías** para **25 portales** porque Cusco tiene dos en su historial. Registra **87/87 sondeos exitosos** y **620.07 ms** de latencia media. Contrasta fiabilidad (**98.26**) y compatibilidad (**96.40**) con desempeño (**85.85**), accesibilidad (**75.65**) y seguridad pasiva (**73.80**). `aria-valid-attr` y `listitem` aparecen en **17 de 25** portales cada una; **7** carecían de HSTS y **7** de CSP. Estos son recuentos del corpus auditado; el análisis automático WCAG 2.2 no equivale a verificar todos sus criterios.
+
+## 5. Presentar la sensibilidad GQM
+
+**Objetivo:** mostrar cómo cambia el índice con otros pesos sin volver a medir los portales.
+
+**Comando — terminal B, en `proyecto/`:**
+
+```bash
 curl -fsS http://127.0.0.1:3050/api/sensitivity |
-  node -e 'const {rows,...resumen}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(resumen); console.log(rows.find(fila=>fila.entityId==="md-jlbr"));'
+  node -e 'const {rows,...resumen}=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(resumen); console.table(rows.filter(row=>["gore-junin","mp-caraveli","md-jlbr","mp-arequipa"].includes(row.entityId)));'
 ```
 
-**Acción:** señala en la salida los cuatro promedios y compara el caso `md-jlbr`. Usa `data/sensitivity-report.json` como evidencia fechada.
+**Acción:** abre [Calidad del Sistema Propio](http://127.0.0.1:3050/calidad-propia) y señala la tarjeta **Sensibilidad GQM**. Usa la salida de la API para mostrar los cuatro escenarios.
 
-**Resultado esperado:** 25 entidades; promedio **84.95** con los pesos base, **85.99** con pesos iguales, **83.92** al dar prioridad a accesibilidad y **83.44** con la media geométrica. El cambio absoluto medio entre base y geométrico es **1.52** puntos. Para `md-jlbr` se observa `61.32` frente a `55.19`.
+**Resultado y explicación:** la base lineal da **84.95**, los pesos iguales **85.99**, la prioridad de accesibilidad **83.92** y la media geométrica **83.44** (diferencia absoluta media **1.52**). En Junín el puntaje pasa de **64.90 a 58.21**: el índice geométrico penaliza más las dimensiones débiles. Tanto el panel como la API calculan desde SQLite; no hace falta ejecutar `recalc:scores` para mostrar la sensibilidad. `data/sensitivity-report.json` contiene el cálculo archivado.
 
-**Explicación:** el recálculo usa las dimensiones ya guardadas en SQLite; genera un JSON comparativo y conserva los puntajes del ranking. ISO/IEC 25023 orienta la definición de las medidas; los pesos, umbrales y topes son decisiones del modelo del proyecto. La media geométrica reduce la compensación de una dimensión débil por otras altas. El modelo aplica **T-01**, que limita Seguridad a 25 ante ausencia de HTTPS, TLS inválido o protocolo legado detectado, y **T-02**, que lleva a 0 el índice de una auditoría marcada como no alcanzable.
+## 6. Mostrar las evidencias de calidad propia y las pruebas de v1.1.0
 
-## 5. Ejecutar y comprobar una auditoría en vivo
+**Objetivo:** presentar la tabla de aseguramiento del artículo y demostrar, si se pide, el funcionamiento integrado del colector actual.
 
-**Objetivo:** mostrar la cadena completa `botón → API → mediciones → SQLite y respaldo JSON → tablero`, con un portal del catálogo.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`:** ejecuta este bloque una vez antes y otra después de pulsar **Auditar** para comparar la evidencia.
+**Comando — terminal B, en `proyecto/`:**
 
 ```bash
-cd "$DEMO_PROJECT"
-curl -fsS http://127.0.0.1:3050/api/entities/gore-cusco |
-  node -e '
-    const fs = require("node:fs");
-    const {history, probes} = JSON.parse(fs.readFileSync(0, "utf8"));
-    const {auditId, executedAt, globalScore, reachable, raw, notes} = history[0];
-    const archivo = `data/raw/gore-cusco_${executedAt.replace(/[:.]/g, "-")}.json`;
-    const respaldoCoincide = fs.existsSync(archivo) && JSON.parse(fs.readFileSync(archivo, "utf8")).auditId === auditId;
-    console.log({auditId, executedAt, globalScore, reachable, fuente: raw.performance.measurementSource, auditorias: history.length, sondeos: probes.length, archivo, respaldoCoincide, notes});
-  '
-```
-
-**Acción:** vuelve a `/`, selecciona **Solo Otras Regiones**, escribe `Cusco` en el buscador y abre **Ver informe** en la fila **Gobierno Regional de Cusco**. Observa el historial, cierra el informe y pulsa **Auditar** una sola vez. Al finalizar, vuelve a abrir el informe y repite el comando de B. Compara la fecha y el ID nuevos con los anteriores.
-
-**Resultado esperado:** antes de ejecutar hay **2 auditorías y 5 sondeos** de Cusco. La UI muestra `Auditando...` y luego `Auditoría completada…`; en una corrida guardada el historial pasa a **3 auditorías y 6 sondeos**, aparece el nuevo JSON y `respaldoCoincide` es `true`. El puntaje y el semáforo dependen de la medición. La fuente puede ser `lighthouse` o `playwright-cdp` cuando se usan las métricas de respaldo; una auditoría no alcanzable puede tener métricas vacías y notas sobre la causa. Si la red de la sala impide completar la operación, muestra el historial guardado y usa la integración local del paso 6 como evidencia del recolector.
-
-**Explicación:** el botón llama a `POST /api/audits/run` para una entidad del catálogo. Ejecuta sondeo HTTP, navega con Chromium en móvil y escritorio, recoge métricas externas, calcula el índice y guarda los artefactos. Eso hace visible la ejecución y conclusión de ISO/IEC 25040 y deja evidencia con fecha e ID. La serie refleja el porcentaje de sondeos exitosos de esta muestra, no un SLA anual.
-
-## 6. Generar cobertura y evidencia de calidad estructural
-
-**Objetivo:** verificar el motor del sistema propio con datos controlados y registrar los resultados de análisis estático.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`, con el tablero aún activo en A:**
-
-```bash
-cd "$DEMO_PROJECT"
-npm run test:coverage &&
-npm run quality:snapshot &&
 cat data/quality-snapshot.json
-```
-
-**Acción:** señala la prueba de integración que abre un portal HTML de prueba en localhost, detecta problemas WCAG/viewport, toma medidas Lighthouse y comprueba persistencia. En el JSON final, muestra `typecheckOk`, `eslintOk` y `unitTestsPassed`. Si un indicador está en `false`, ejecuta `npm run typecheck` o `npm run lint` desde B para ver los errores concretos.
-
-**Resultado esperado:** **13/13** pruebas aprobadas; referencia verificada de **83.99 %** de líneas globales, **77.99 %** de ramas y **97.44 %** de líneas en `core/` dentro del alcance configurado de cobertura. Se generan `coverage/coverage-summary.json` y `data/quality-snapshot.json` con `typecheckOk: true` y `eslintOk: true`. El conteo de dependencias altas/críticas proviene de `npm audit`; puede variar según el registro consultado y aparecer como `null` si el resultado no está disponible.
-
-**Explicación:** ISO/IEC/IEEE 29119 orienta el diseño de pruebas con casos y resultados esperados, incluida la distinción entre unitarias e integración. TypeScript estricto y las reglas de ESLint (complejidad ≤15, profundidad ≤4 y ≤140 líneas por función según la regla) son la evidencia de las medidas estructurales adoptadas con referencia a ISO/IEC 5055:2021. El snapshot ya ejecuta `typecheck`, `lint`, Vitest y `npm audit`; la ejecución con cobertura es la que genera el archivo de cobertura. El conteo de dependencias es una medida aparte del análisis estructural del código propio.
-
-## 7. Ejecutar tres corridas E2E y presentar la trazabilidad
-
-**Objetivo:** demostrar repetibilidad del tablero y cerrar la cadena de evidencia desde el requisito hasta la decisión documentada.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`, después de compilar en el paso 2:**
-
-```bash
-cd "$DEMO_PROJECT"
-PW_EVIDENCE_DIR=evidencias/corrida-01 npm run test:e2e &&
-PW_EVIDENCE_DIR=evidencias/corrida-02 npm run test:e2e &&
-PW_EVIDENCE_DIR=evidencias/corrida-03 npm run test:e2e
-
 for n in 01 02 03; do
   grep -H -m 1 '<testsuites ' "evidencias/corrida-$n/resultados.xml"
 done
 ```
 
-**Acción:** espera a que termine cada corrida. Playwright arranca y apaga su propio Next.js en `3051` y crea automáticamente la base de prueba `tests/e2e/.e2e-data/`, con 25 entidades de catálogo y tres auditorías de prueba. No arranques manualmente un servidor en `3051` ni ejecutes las tres corridas en paralelo. Después abre [Calidad del Sistema Propio](http://127.0.0.1:3050/calidad-propia) o recarga la página.
+**Acción:** en `/calidad-propia`, muestra **13/13** pruebas, **0 errores** estáticos, la matriz **R-01…R-10**, los defectos **DEF-01…DEF-04** y las **3/3 corridas E2E** publicadas (3 casos por corrida, sin fallos; **2.54 s, 2.59 s y 2.47 s**). El snapshot archivado reporta además **3** vulnerabilidades de dependencias altas o críticas. Si quieres abrir la traza archivada de filtros y exportación, en B ejecuta `npx playwright show-report evidencias/corrida-03/html-report --host 127.0.0.1 --port 9323` y abre `http://127.0.0.1:9323/`; `Ctrl+C` libera B para los siguientes comandos.
 
-**Resultado esperado:** `3 passed` en cada ejecución. Cada `evidencias/corrida-0N/` contiene `resultados.xml`, `html-report/` y `test-results/` con las trazas. El panel lee los JUnit de esas tres rutas y muestra **3 / 3 corridas**, la cobertura del paso 6, la sensibilidad recalculada en vivo desde SQLite, `R-01..R-10` y `DEF-01..DEF-04`. Si se acaba el tiempo de exposición, puedes abrir los reportes ya entregados bajo `evidencias-linea-base/` y presentarlos como corridas históricas.
-
-**Explicación:** muestra **R-08 → TC-08 → resultado de las corridas → decisión registrada** y enlázalo con **DEF-04** y el CSV/PDF del paso 3. TC-08 comprueba fecha, orden de los hallazgos, presencia del botón de impresión y descarga CSV; guardar el PDF se muestra en la prueba manual. La decisión de aceptación es parte de la matriz del proyecto. Los resultados JUnit y las trazas son evidencia reproducible bajo ISO/IEC/IEEE 29119; documentar resultados e inspecciones respalda la evaluación de procesos con referencia a ISO/IEC 33002:2015 y la verificación del ciclo de vida según NTP-ISO/IEC 12207:2016.
-
-### Cierre: mostrar el reporte HTML y conservar los artefactos
-
-**Objetivo:** respaldar lo que muestra el panel con una evidencia navegable.
-
-**Comando — terminal B, desde `$DEMO_PROJECT`:**
+**Para mostrar la cobertura o la ejecución del colector en laboratorio**, desde B en `proyecto/`:
 
 ```bash
-cd "$DEMO_PROJECT"
-npx playwright show-report evidencias/corrida-03/html-report --host 127.0.0.1 --port 9323
+npx playwright install chromium firefox &&
+  npm run typecheck &&
+  npm run lint &&
+  npm run test:coverage
 ```
 
-**Acción:** abre [el reporte Playwright](http://127.0.0.1:9323/), selecciona **TC-08** y abre su traza para señalar la secuencia de pasos y la descarga. Si presentas la línea base, usa `evidencias-linea-base/corrida-03/html-report` en el mismo comando. Para cerrar, pulsa `Ctrl+C` primero en B (reporte) y luego en A (tablero). Guarda la carpeta `evidencias/` de la copia y, para conservar la ejecución completa, también `coverage/` y `data/`.
+**Resultado y explicación:** Vitest vuelve a comprobar **13 casos** entre pruebas unitarias y de integración. Las de integración usan un portal local para verificar Lighthouse móvil, Firefox, `robots.txt`, cookies y persistencia SQLite. El comando genera `coverage/coverage-summary.json`; recarga `/calidad-propia` si la cobertura figuraba como **Pendiente**. En el entorno verificado da **83.99%** de líneas globales, **77.99%** de ramas, **94.02%** de funciones y **97.44%** de líneas en `core/` (los dos últimos valores se ven en la terminal). Los navegadores de Playwright se requieren en este paso, no para presentar el piloto. Si Linux informa bibliotecas faltantes y la distribución es compatible, instala las dependencias con `npx playwright install-deps chromium firefox`.
 
-**Resultado esperado:** tres casos aprobados en el reporte HTML, pasos navegables de la traza y los archivos CSV/PDF en `evidencias/demo/`. El JSON de sensibilidad del paso 4 corresponde a la línea base previa a la auditoría en vivo; el panel muestra los datos actuales. Si necesitas entregar el JSON de sensibilidad posterior a la auditoría, vuelve a ejecutar `npm run recalc:scores` desde `$DEMO_PROJECT` antes de copiar los artefactos.
+**Cierre:** **ISO/IEC/IEEE 29119** respalda los casos, corridas y trazas de prueba; **ISO/IEC 5055** se presenta mediante las reglas estáticas del código propio; **NTP-ISO/IEC 12207** e **ISO/IEC 33002** se vinculan con la trazabilidad, las [actas de revisión](06_Validacion_y_Actas_Calidad.md) y el cierre de defectos. El tiempo de una nueva corrida puede variar. Si quieres ejecutar un E2E adicional, usa `PW_EVIDENCE_DIR=evidencias/ultima-corrida npm run test:e2e` desde B; Playwright arranca su servidor en `3051` y conserva los tres reportes históricos.
 
-**Explicación:** cierra mostrando el contraste entre la evidencia de evaluación de **portales** (informe de una entidad, métricas y sensibilidad) y la evidencia de **verificación de GovQuality-PE** (casos, cobertura, análisis estático y defectos). Presenta la aplicación de las normas dentro del alcance académico. Si preguntan por validación externa con usuarios, el [acta y protocolo](06_Validacion_y_Actas_Calidad.md#3-protocolo-e-instrumento-de-validación-con-usuarios-y-especialistas-ntp-isoiec-12207-validation) documentan que su aplicación externa está pendiente.
-
-## Flujos adicionales, solo si se solicitan
-
-| Flujo y objetivo | Comando exacto (terminal B, desde `$DEMO_PROJECT`) | Acción, resultado y explicación |
-| --- | --- | --- |
-| **Monitor:** mostrar que la disponibilidad se mide periódicamente. | `cd "$DEMO_PROJECT" && npm run monitor:daemon -- --limit=1 --cycles=2 --interval=5 --audit-every=12` | Espera dos líneas `[PROBE]` y la salida ordenada. En el tablero, busca **Gobierno Regional de Arequipa**, cierra y reabre **Ver informe** para consultar la tendencia. El ejemplo registra dos sondeos de la primera entidad sin lanzar una auditoría completa. En la configuración por defecto hay un ciclo cada 300 s de espera y auditoría completa cada 12 ciclos. Demuestra fiabilidad (ISO/IEC 25010:2023). |
-| **Piloto desde cero:** repetir la recolección de las 25 entidades fuera de la exposición. | `cd "$DEMO_PROJECT" && (export GOVQUALITY_DATA_DIR="$DEMO_PROJECT/data-piloto-nuevo"; npm run probe:availability && npm run audit:pilot && npm run recalc:scores)` | Espera el sondeo, la auditoría secuencial y el cálculo final. Revisa `data-piloto-nuevo/govquality.sqlite`, `data-piloto-nuevo/raw/` y `data-piloto-nuevo/sensitivity-report.json`. `[FAIL]` informa del resultado de un sondeo y puede señalar una incidencia de red o del portal. Este flujo reproduce la ejecución y conclusión de ISO/IEC 25040 con mediciones nuevas. |
-
-Ejecuta estos flujos de red por separado de la auditoría en vivo. La limpieza histórica `clean:def03` ya se aplicó a la línea base. Si sale el tema, muestra el cierre de `DEF-03` en el panel y en el [Plan de Pruebas](03_Plan_Pruebas_y_Aseguramiento_C3.md#4-registro-de-defectos-y-ciclo-de-mejora-verificable).
+Si también quieres enseñar `POST /api/audits/run`, tras presentar todas las cifras busca `Cusco` en el tablero y pulsa **Auditar** una vez con Chromium instalado y acceso al portal. Al concluir, el informe muestra una ejecución nueva; en **Ver evidencia JSON cruda** puedes consultar `raw.performance.measurementSource` y `notes`. Esa ejecución se añade a la base activa y puede cambiar los indicadores en pantalla. Cuando termines, detén el servidor principal con `Ctrl+C` en A.

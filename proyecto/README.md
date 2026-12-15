@@ -13,7 +13,7 @@ Plataforma desarrollada para el Trabajo Final de **Calidad de Software (UNSA - F
 * Node.js 22.19+ (probado en Node v24.16.0 / v24.19.0 con soporte nativo `node:sqlite`; el mínimo lo fija Lighthouse)
 * Navegadores de Playwright (`npx playwright install chromium firefox webkit` para habilitar Chromium, Firefox y fallback controlado de WebKit según librerías del sistema operativo)
 
-Para la exposición, sigue la [guía de demostración práctica](docs/07_Guia_Demostracion_Practica.md): incluye el orden, las terminales, los resultados esperados y el guion para relacionarlos con las normas ISO.
+Para mostrar los resultados del artículo IEEE, sigue la [guía de ejecución y presentación](docs/07_Guia_Demostracion_Practica.md): arranca la aplicación directamente con el piloto guardado y te indica dónde comprobar cada cifra.
 
 ## Instalación y ejecución reproducible
 ```bash
