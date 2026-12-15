@@ -1,16 +1,23 @@
-<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="4.341406">
-<testsuite name="dashboard.spec.ts" timestamp="2026-12-15T11:29:55.280Z" hostname="" tests="2" failures="0" skipped="0" time="1.17" errors="0">
-<testcase name="TC-07 y TC-08: Tablero GovQuality-PE y Calidad Propia › TC-07 carga KPIs, filtra cohorte Arequipa y abre informe detallado" classname="dashboard.spec.ts" time="0.828">
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="2.590664">
+<testsuite name="dashboard.spec.ts" timestamp="2026-12-15T14:09:47.418Z" hostname="" tests="3" failures="0" skipped="0" time="1.367" errors="0">
+<testcase name="TC-07, TC-08 y TC-09: Tablero GovQuality-PE, Reportes y Calidad Propia › TC-07 carga KPIs, filtra cohorte Arequipa, ordena y muestra tendencia en modal" classname="dashboard.spec.ts" time="0.641">
 <system-out>
 <![CDATA[
-[[ATTACHMENT|test-results\dashboard-TC-07-y-TC-08-Ta-3e74c-pa-y-abre-informe-detallado\trace.zip]]
+[[ATTACHMENT|test-results/dashboard-TC-07-TC-08-y-TC-9b6bf--muestra-tendencia-en-modal/trace.zip]]
 ]]>
 </system-out>
 </testcase>
-<testcase name="TC-07 y TC-08: Tablero GovQuality-PE y Calidad Propia › TC-08 navega a Calidad del Sistema Propio y muestra trazabilidad" classname="dashboard.spec.ts" time="0.342">
+<testcase name="TC-07, TC-08 y TC-09: Tablero GovQuality-PE, Reportes y Calidad Propia › TC-08 abre informe técnico con fecha y violaciones WCAG ordenadas, y exporta CSV" classname="dashboard.spec.ts" time="0.515">
 <system-out>
 <![CDATA[
-[[ATTACHMENT|test-results\dashboard-TC-07-y-TC-08-Ta-54507-opio-y-muestra-trazabilidad\trace.zip]]
+[[ATTACHMENT|test-results/dashboard-TC-07-TC-08-y-TC-2279f-CAG-ordenadas-y-exporta-CSV/trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-07, TC-08 y TC-09: Tablero GovQuality-PE, Reportes y Calidad Propia › TC-09 navega a Calidad del Sistema Propio y verifica trazabilidad, corridas y defectos" classname="dashboard.spec.ts" time="0.211">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|test-results/dashboard-TC-07-TC-08-y-TC-e070f-bilidad-corridas-y-defectos/trace.zip]]
 ]]>
 </system-out>
 </testcase>

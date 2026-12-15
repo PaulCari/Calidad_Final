@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { probeEntityAvailability } from '../../src/auditor/availability';
 import { runBrowserAudit } from '../../src/auditor/browserAudit';
+import { auditPublicEntity } from '../../src/auditor/runAudit';
 import { computeGlobalQualityIndex } from '../../src/core/scoring';
 import { PublicEntity } from '../../src/core/types';
 import { QualityStore } from '../../src/db/store';
@@ -16,17 +17,30 @@ let tempDir: string;
 beforeAll(async () => {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'govquality-test-'));
   server = http.createServer((req, res) => {
+    if (req.url === '/robots.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      res.end('User-agent: *\nDisallow: /bloqueado\n');
+      return;
+    }
     if (req.url === '/error500') {
       res.writeHead(500, { 'Content-Type': 'text/plain' });
       res.end('Internal Error');
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    // Página HTML intencionalmente defectuosa para validar TC-01 (axe-core) y TC-04 (compatibilidad)
+    if (req.url === '/transparencia') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<html lang="es"><head><title>PTE</title></head><body><h1>PTE</h1></body></html>');
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Set-Cookie': 'gov=1; HttpOnly; SameSite=Lax',
+    });
     res.end(`
       <html>
         <head><title>Portal de Prueba Defectuoso</title></head>
         <body>
+          <a href="/transparencia">Portal de Transparencia</a>
           <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
           <p style="color:#cccccc;background:#ffffff;">Texto con contraste insuficiente</p>
           <div style="width:2000px;height:40px;background:#0f3d75;">Desbordamiento horizontal</div>
@@ -51,7 +65,7 @@ afterAll(async () => {
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 
-describe('TC-01, TC-04, TC-05, TC-06: Integración sobre fixture HTML y BD SQLite', () => {
+describe('TC-01, TC-04, TC-05, TC-06: Integración sobre fixture HTML, Lighthouse y BD SQLite', () => {
   it('detecta violaciones WCAG 2.2 (TC-01), falla de viewport/overflow (TC-04), sondeo HTTP (TC-05) y persiste en SQLite (TC-06)', async () => {
     const testEntity: PublicEntity = {
       id: 'fixture-portal',
@@ -75,11 +89,18 @@ describe('TC-01, TC-04, TC-05, TC-06: Integración sobre fixture HTML y BD SQLit
     expect(probeFail.ok).toBe(false);
     expect(probeFail.statusCode).toBe(500);
 
-    const browserOut = await runBrowserAudit(testEntity.url);
+    const browserOut = await runBrowserAudit(testEntity.url, undefined, {
+      useLighthouse: true,
+      perfRuns: 1,
+      checkMultiEngine: true,
+      checkDesktop: true,
+    });
     expect(browserOut.reachable).toBe(true);
-    expect(browserOut.accessibility.violationsCount).toBeGreaterThan(0); // sin lang, sin alt, bajo contraste
+    expect(browserOut.accessibility.violationsCount).toBeGreaterThan(0);
     expect(browserOut.compatibility.hasViewportMeta).toBe(false);
     expect(browserOut.compatibility.noHorizontalOverflowMobile).toBe(false);
+    expect(browserOut.performance.measurementSource).toBe('lighthouse');
+    expect(browserOut.compatibility.enginesTested?.some((e) => e.engine === 'firefox')).toBe(true);
 
     const scored = computeGlobalQualityIndex({
       reachable: true,
@@ -110,7 +131,7 @@ describe('TC-01, TC-04, TC-05, TC-06: Integración sobre fixture HTML y BD SQLit
     });
 
     const store = new QualityStore(tempDir);
-    store.seedEntities([testEntity]);
+    store.seedEntitiesIfEmpty([testEntity]);
     store.saveProbe(probeOk);
     store.saveAudit({
       auditId: 'audit-fixture-1',
@@ -157,4 +178,36 @@ describe('TC-01, TC-04, TC-05, TC-06: Integración sobre fixture HTML y BD SQLit
     expect(latest[0].latestAudit?.auditId).toBe('audit-fixture-1');
     store.close();
   }, 60000);
+
+  it('ejecuta auditPublicEntity con página secundaria y detiene auditoría si robots.txt bloquea', async () => {
+    const blockedRes = await auditPublicEntity({
+      id: 'fixture-blocked',
+      name: 'Portal Bloqueado',
+      url: `${baseUrl}/bloqueado`,
+      cohort: 'arequipa',
+      region: 'Arequipa',
+      level: 'distrital',
+      hostingType: 'propio',
+    });
+    expect(blockedRes.audit.reachable).toBe(false);
+    expect(blockedRes.audit.notes[0]).toContain('robots.txt');
+
+    const fullRes = await auditPublicEntity(
+      {
+        id: 'fixture-full',
+        name: 'Portal Completo',
+        url: `${baseUrl}/`,
+        cohort: 'arequipa',
+        region: 'Arequipa',
+        level: 'distrital',
+        hostingType: 'propio',
+      },
+      [],
+      undefined,
+      { useLighthouse: false, checkMultiEngine: false, includeSecondaryPage: true },
+    );
+    expect(fullRes.audit.reachable).toBe(true);
+    expect(fullRes.audit.pagesAudited).toHaveLength(2);
+    expect(fullRes.audit.raw.security.cookiesTotal).toBe(1);
+  }, 45000);
 });

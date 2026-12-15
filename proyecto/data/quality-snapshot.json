@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-15T14:10:09.137Z",
+  "typecheckOk": true,
+  "eslintOk": true,
+  "vulnerabilitiesHighOrCritical": 3,
+  "unitTestsPassed": 13,
+  "unitTestsTotal": 13
+}

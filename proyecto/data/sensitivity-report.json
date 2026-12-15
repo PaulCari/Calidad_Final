@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-15T13:53:44.574Z",
+  "entitiesCount": 25,
+  "baselineAvg": 84.95,
+  "equalWeightsAvg": 85.99,
+  "accessibilityPriorityAvg": 83.92,
+  "geometricMeanAvg": 83.44,
+  "meanAbsDeltaEqual": 1.04,
+  "meanAbsDeltaGeometric": 1.52,
+  "rows": [
+    {
+      "entityId": "gore-arequipa",
+      "baselineScore": 88.45,
+      "equalWeightsScore": 89.63,
+      "accessibilityPriorityScore": 86.89,
+      "geometricMeanScore": 87.99,
+      "maxDelta": 1.56
+    },
+    {
+      "entityId": "md-cayma",
+      "baselineScore": 91.37,
+      "equalWeightsScore": 92.5,
+      "accessibilityPriorityScore": 89.87,
+      "geometricMeanScore": 90.82,
+      "maxDelta": 1.5
+    },
+    {
+      "entityId": "md-cerro-colorado",
+      "baselineScore": 69.25,
+      "equalWeightsScore": 70.36,
+      "accessibilityPriorityScore": 68.29,
+      "geometricMeanScore": 66.67,
+      "maxDelta": 2.58
+    },
+    {
+      "entityId": "md-jlbr",
+      "baselineScore": 61.32,
+      "equalWeightsScore": 62.6,
+      "accessibilityPriorityScore": 60.08,
+      "geometricMeanScore": 55.19,
+      "maxDelta": 6.13
+    },
+    {
+      "entityId": "md-paucarpata",
+      "baselineScore": 91.29,
+      "equalWeightsScore": 92.43,
+      "accessibilityPriorityScore": 89.76,
+      "geometricMeanScore": 90.73,
+      "maxDelta": 1.53
+    },
+    {
+      "entityId": "md-yanahuara",
+      "baselineScore": 86.53,
+      "equalWeightsScore": 88.16,
+      "accessibilityPriorityScore": 84.6,
+      "geometricMeanScore": 85.57,
+      "maxDelta": 1.93
+    },
+    {
+      "entityId": "mp-arequipa",
+      "baselineScore": 63.81,
+      "equalWeightsScore": 65.64,
+      "accessibilityPriorityScore": 64.07,
+      "geometricMeanScore": 58.28,
+      "maxDelta": 5.53
+    },
+    {
+      "entityId": "mp-camana",
+      "baselineScore": 78.95,
+      "equalWeightsScore": 79.61,
+      "accessibilityPriorityScore": 78.16,
+      "geometricMeanScore": 78.58,
+      "maxDelta": 0.79
+    },
+    {
+      "entityId": "mp-caraveli",
+      "baselineScore": 63.77,
+      "equalWeightsScore": 64.45,
+      "accessibilityPriorityScore": 64.48,
+      "geometricMeanScore": 57.63,
+      "maxDelta": 6.14
+    },
+    {
+      "entityId": "mp-castilla",
+      "baselineScore": 92.29,
+      "equalWeightsScore": 93.23,
+      "accessibilityPriorityScore": 91.16,
+      "geometricMeanScore": 91.88,
+      "maxDelta": 1.13
+    },
+    {
+      "entityId": "mp-caylloma",
+      "baselineScore": 90.68,
+      "equalWeightsScore": 91.9,
+      "accessibilityPriorityScore": 89.03,
+      "geometricMeanScore": 90.06,
+      "maxDelta": 1.65
+    },
+    {
+      "entityId": "mp-condesuyos",
+      "baselineScore": 97,
+      "equalWeightsScore": 97,
+      "accessibilityPriorityScore": 97.75,
+      "geometricMeanScore": 96.8,
+      "maxDelta": 0.75
+    },
+    {
+      "entityId": "mp-islay",
+      "baselineScore": 85.91,
+      "equalWeightsScore": 86.86,
+      "accessibilityPriorityScore": 83.32,
+      "geometricMeanScore": 84.84,
+      "maxDelta": 2.59
+    },
+    {
+      "entityId": "mp-la-union",
+      "baselineScore": 87.8,
+      "equalWeightsScore": 89.64,
+      "accessibilityPriorityScore": 84.87,
+      "geometricMeanScore": 86.31,
+      "maxDelta": 2.93
+    },
+    {
+      "entityId": "gore-cajamarca",
+      "baselineScore": 76.58,
+      "equalWeightsScore": 77.54,
+      "accessibilityPriorityScore": 75.1,
+      "geometricMeanScore": 75.69,
+      "maxDelta": 1.48
+    },
+    {
+      "entityId": "gore-cusco",
+      "baselineScore": 93.01,
+      "equalWeightsScore": 93.8,
+      "accessibilityPriorityScore": 92.16,
+      "geometricMeanScore": 92.68,
+      "maxDelta": 0.85
+    },
+    {
+      "entityId": "gore-junin",
+      "baselineScore": 64.9,
+      "equalWeightsScore": 66.47,
+      "accessibilityPriorityScore": 65.41,
+      "geometricMeanScore": 58.21,
+      "maxDelta": 6.69
+    },
+    {
+      "entityId": "gore-la-libertad",
+      "baselineScore": 92.77,
+      "equalWeightsScore": 93.62,
+      "accessibilityPriorityScore": 91.83,
+      "geometricMeanScore": 92.42,
+      "maxDelta": 0.94
+    },
+    {
+      "entityId": "gore-lambayeque",
+      "baselineScore": 92.71,
+      "equalWeightsScore": 93.57,
+      "accessibilityPriorityScore": 91.74,
+      "geometricMeanScore": 92.35,
+      "maxDelta": 0.97
+    },
+    {
+      "entityId": "gore-loreto",
+      "baselineScore": 92.51,
+      "equalWeightsScore": 93.41,
+      "accessibilityPriorityScore": 91.47,
+      "geometricMeanScore": 92.13,
+      "maxDelta": 1.04
+    },
+    {
+      "entityId": "gore-moquegua",
+      "baselineScore": 92.65,
+      "equalWeightsScore": 93.52,
+      "accessibilityPriorityScore": 91.66,
+      "geometricMeanScore": 92.28,
+      "maxDelta": 0.99
+    },
+    {
+      "entityId": "gore-piura",
+      "baselineScore": 92.77,
+      "equalWeightsScore": 93.62,
+      "accessibilityPriorityScore": 91.83,
+      "geometricMeanScore": 92.42,
+      "maxDelta": 0.94
+    },
+    {
+      "entityId": "gore-puno",
+      "baselineScore": 92.51,
+      "equalWeightsScore": 93.41,
+      "accessibilityPriorityScore": 91.47,
+      "geometricMeanScore": 92.13,
+      "maxDelta": 1.04
+    },
+    {
+      "entityId": "gore-tacna",
+      "baselineScore": 92.65,
+      "equalWeightsScore": 93.52,
+      "accessibilityPriorityScore": 91.66,
+      "geometricMeanScore": 92.28,
+      "maxDelta": 0.99
+    },
+    {
+      "entityId": "gore-ancash",
+      "baselineScore": 92.37,
+      "equalWeightsScore": 93.3,
+      "accessibilityPriorityScore": 91.27,
+      "geometricMeanScore": 91.97,
+      "maxDelta": 1.1
+    }
+  ]
+}
