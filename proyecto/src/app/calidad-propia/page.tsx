@@ -163,8 +163,8 @@ function QualityKpiCards({
   sensitivity: SensitivitySummary;
 }) {
   return (
-    <section className="grid-kpis" style={{ marginBottom: 20 }}>
-      <div className="card">
+    <section className="grid-kpis" aria-label="Indicadores de calidad propia">
+      <div className="metric">
         <div className="kpi-label">Pruebas Unitarias / Integración</div>
         <div className="kpi-value">
           {snapshot.unitTestsPassed !== null
@@ -176,28 +176,28 @@ function QualityKpiCards({
           {cov.branchesPct !== null ? `${cov.branchesPct}%` : '—'}
         </div>
       </div>
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Repetibilidad E2E (ISO 29119)</div>
         <div className="kpi-value">{e2ePassedCount} / 3 corridas</div>
         <div className="kpi-sub">Playwright Test · workers: 1 · retries: 0</div>
       </div>
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Calidad Estructural (ISO 5055)</div>
         <div className="kpi-value">
           {snapshot.typecheckOk && snapshot.eslintOk ? '0 Errores' : 'Verificado'}
         </div>
         <div className="kpi-sub">
-          TS `--strict` + ESLint (complejidad ≤ 15, profundidad ≤ 4) · Vulns altas:{' '}
+          TS <code translate="no">--strict</code> + ESLint (complejidad ≤ 15, profundidad ≤ 4) · Vulns altas:{' '}
           {snapshot.vulnerabilitiesHighOrCritical ?? '—'}
         </div>
       </div>
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Sensibilidad GQM ({sensitivity.entitiesCount} ent.)</div>
         <div className="kpi-value">
           {sensitivity.baselineAvg} vs {sensitivity.geometricMeanAvg}
         </div>
         <div className="kpi-sub">
-          Base (25/20/20/20/15) vs Geométrico (|Δ|={sensitivity.meanAbsDeltaGeometric})
+          Base (25/20/20/20/15) vs Geométrico <span className="nowrap">(|Δ|={sensitivity.meanAbsDeltaGeometric})</span>
         </div>
       </div>
     </section>
@@ -206,70 +206,72 @@ function QualityKpiCards({
 
 function E2ERunsAndDefectsGrid({ runs }: { runs: ParsedJUnitRun[] }) {
   return (
-    <div className="grid-2" style={{ marginBottom: 20 }}>
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Evidencias E2E Playwright (3 Corridas Consecutivas)</h3>
-        <table data-testid="e2e-runs-table">
-          <thead>
-            <tr>
-              <th>Corrida</th>
-              <th>Casos</th>
-              <th>Fallos</th>
-              <th>Duración</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {runs.map((r) => (
-              <tr key={r.runName}>
-                <td>
-                  <code>{r.runName}</code>
-                </td>
-                <td>{r.tests}</td>
-                <td>{r.failures + r.errors}</td>
-                <td>{r.totalTimeSec !== null ? `${r.totalTimeSec.toFixed(2)} s` : '—'}</td>
-                <td>
-                  <span
-                    className={
-                      r.available && r.failures === 0 ? 'badge badge-verde' : 'badge badge-ambar'
-                    }
-                  >
-                    {r.available && r.failures === 0 ? 'APROBADO' : 'PENDIENTE'}
-                  </span>
-                </td>
+    <div className="grid-2 grid-2--quality">
+      <section className="card table-panel" aria-labelledby="e2e-title">
+        <div className="panel-heading">
+          <h2 className="section-title" id="e2e-title">Evidencias E2E Playwright (3 Corridas Consecutivas)</h2>
+        </div>
+        <div className="table-wrap" role="region" aria-label="Tabla de corridas E2E" tabIndex={0}>
+          <table className="e2e-table" data-testid="e2e-runs-table">
+            <thead>
+              <tr>
+                <th scope="col">Corrida</th>
+                <th scope="col" className="numeric">Casos</th>
+                <th scope="col" className="numeric">Fallos</th>
+                <th scope="col" className="numeric">Duración</th>
+                <th scope="col">Estado</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {runs.map((r) => (
+                <tr key={r.runName}>
+                  <td><code translate="no">{r.runName}</code></td>
+                  <td className="numeric">{r.tests}</td>
+                  <td className="numeric">{r.failures + r.errors}</td>
+                  <td className="numeric">{r.totalTimeSec !== null ? `${r.totalTimeSec.toFixed(2)} s` : '—'}</td>
+                  <td>
+                    <span
+                      className={
+                        r.available && r.failures === 0 ? 'badge badge-verde' : 'badge badge-ambar'
+                      }
+                    >
+                      {r.available && r.failures === 0 ? 'APROBADO' : 'PENDIENTE'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Registro de Defectos y Cierre Verificado</h3>
-        <table data-testid="defects-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Causa</th>
-              <th>Hallazgo</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {DEFECTS.map((d) => (
-              <tr key={d.id}>
-                <td>
-                  <strong>{d.id}</strong>
-                </td>
-                <td>{d.cause}</td>
-                <td>{d.summary}</td>
-                <td>
-                  <span className="badge badge-verde">{d.closure}</span>
-                </td>
+      <section className="card table-panel" aria-labelledby="defects-title">
+        <div className="panel-heading">
+          <h2 className="section-title" id="defects-title">Registro de Defectos y Cierre Verificado</h2>
+        </div>
+        <div className="table-wrap" role="region" aria-label="Tabla de defectos" tabIndex={0}>
+          <table className="defect-table" data-testid="defects-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Causa</th>
+                <th scope="col">Hallazgo</th>
+                <th scope="col">Estado</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {DEFECTS.map((d) => (
+                <tr key={d.id}>
+                  <td><strong className="nowrap" translate="no">{d.id}</strong></td>
+                  <td>{d.cause}</td>
+                  <td>{d.summary}</td>
+                  <td><span className="badge badge-verde">{d.closure}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }
@@ -285,15 +287,15 @@ export default function CalidadPropiaPage() {
   const traceability = buildTraceabilityRows(e2ePassedCount, snapshot, cov);
 
   return (
-    <div>
-      <div className="card" style={{ marginBottom: 20 }}>
-        <h2 style={{ marginTop: 0 }}>Calidad del Sistema Propio (GovQuality-PE)</h2>
-        <p style={{ color: '#475569', marginBottom: 0 }}>
+    <div className="stack">
+      <header className="page-heading">
+        <h1>Calidad del Sistema Propio</h1>
+        <p>
           Evidencia objetiva en vivo del cumplimiento de <strong>NTP-ISO/IEC 12207:2016</strong>,{' '}
           <strong>ISO/IEC 25010:2023</strong>, <strong>ISO/IEC/IEEE 29119</strong>,{' '}
           <strong>ISO/IEC 5055:2021</strong> e <strong>ISO/IEC 33002:2015</strong>.
         </p>
-      </div>
+      </header>
 
       <QualityKpiCards
         snapshot={snapshot}
@@ -302,33 +304,34 @@ export default function CalidadPropiaPage() {
         sensitivity={sensitivity}
       />
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>
-          Matriz de Trazabilidad Completa (Requisito → Prueba → Resultado → Decisión)
-        </h3>
-        <div className="table-wrap">
-          <table data-testid="traceability-table">
+      <section className="card table-panel" aria-labelledby="traceability-title">
+        <div className="panel-heading">
+          <h2 className="section-title" id="traceability-title">Matriz de Trazabilidad Completa</h2>
+          <p className="muted-sm">Requisito → Prueba → Resultado → Decisión</p>
+        </div>
+        <div className="table-wrap" role="region" aria-label="Tabla de trazabilidad" tabIndex={0}>
+          <table className="quality-matrix" data-testid="traceability-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Requisito</th>
-                <th>ISO 25010:2023</th>
-                <th>Caso</th>
-                <th>Resultado</th>
-                <th>Decisión</th>
-                <th>Responsable</th>
+                <th scope="col">ID</th>
+                <th scope="col">Requisito</th>
+                <th scope="col">ISO 25010:2023</th>
+                <th scope="col">Caso</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Decisión</th>
+                <th scope="col">Responsable</th>
               </tr>
             </thead>
             <tbody>
               {traceability.map((row) => (
                 <tr key={row.req}>
                   <td>
-                    <strong>{row.req}</strong>
+                    <strong className="nowrap" translate="no">{row.req}</strong>
                   </td>
                   <td>{row.desc}</td>
                   <td>{row.iso}</td>
                   <td>
-                    <code>{row.tc}</code>
+                    <code className="nowrap" translate="no">{row.tc}</code>
                   </td>
                   <td>{row.result}</td>
                   <td>
@@ -340,7 +343,7 @@ export default function CalidadPropiaPage() {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       <E2ERunsAndDefectsGrid runs={runs} />
     </div>

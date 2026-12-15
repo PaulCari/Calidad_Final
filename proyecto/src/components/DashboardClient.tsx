@@ -10,21 +10,21 @@ interface Props {
 }
 
 function ScoreCell({ value }: { value: number | undefined }) {
-  if (value === undefined) return <span style={{ color: '#64748b' }}>—</span>;
+  if (value === undefined) return <span className="muted-sm">—</span>;
   return (
-    <span>
-      <span className="score-bar-wrap">
+    <span className="score">
+      <span className="score-bar-wrap" aria-hidden="true">
         <span className="score-bar-fill" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
       </span>
-      <strong>{value.toFixed(1)}</strong>
+      <strong className="score-value">{value.toFixed(1)}</strong>
     </span>
   );
 }
 
 function KpiCards({ summary }: { summary: DashboardSummary }) {
   return (
-    <section className="grid-kpis" data-testid="kpi-section">
-      <div className="card">
+    <section className="grid-kpis" aria-label="Indicadores del piloto" data-testid="kpi-section">
+      <div className="metric">
         <div className="kpi-label">Cobertura Piloto</div>
         <div className="kpi-value" data-testid="kpi-audited">
           {summary.totalAudited} / {summary.totalEntities}
@@ -32,7 +32,7 @@ function KpiCards({ summary }: { summary: DashboardSummary }) {
         <div className="kpi-sub">Entidades auditadas (Arequipa + Regiones)</div>
       </div>
 
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Promedio Global</div>
         <div className="kpi-value" data-testid="kpi-global-avg">
           {summary.globalAverage.toFixed(1)} / 100
@@ -43,7 +43,7 @@ function KpiCards({ summary }: { summary: DashboardSummary }) {
         </div>
       </div>
 
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Alojamiento gob.pe vs. Propio</div>
         <div className="kpi-value">
           {summary.gobPeAverage.toFixed(1)} vs {summary.propioAverage.toFixed(1)}
@@ -54,13 +54,13 @@ function KpiCards({ summary }: { summary: DashboardSummary }) {
         </div>
       </div>
 
-      <div className="card">
+      <div className="metric">
         <div className="kpi-label">Semáforo de Calidad</div>
-        <div className="kpi-value" style={{ fontSize: '1.1rem', marginTop: '10px' }}>
-          <span className="badge badge-verde" style={{ marginRight: 6 }}>
+        <div className="badge-list">
+          <span className="badge badge-verde">
             Verde: {summary.semaphoreCounts.VERDE}
           </span>
-          <span className="badge badge-ambar" style={{ marginRight: 6 }}>
+          <span className="badge badge-ambar">
             Ámbar: {summary.semaphoreCounts.AMBAR}
           </span>
           <span className="badge badge-rojo">Rojo: {summary.semaphoreCounts.ROJO}</span>
@@ -120,69 +120,86 @@ function FiltersToolbar(props: {
   onExportCsv: () => void;
 }) {
   return (
-    <div className="filters-bar">
-      <input
-        className="input"
-        data-testid="search-input"
-        placeholder="Buscar entidad, región o dominio..."
-        value={props.search}
-        onChange={(e) => props.onSearch(e.target.value)}
-      />
-      <select
-        className="select"
-        data-testid="cohort-filter"
-        value={props.cohortFilter}
-        onChange={(e) => props.onCohort(e.target.value as 'all' | 'arequipa' | 'regiones')}
-      >
-        <option value="all">Todas las cohortes</option>
-        <option value="arequipa">Solo Arequipa</option>
-        <option value="regiones">Solo Otras Regiones</option>
-      </select>
-      <select
-        className="select"
-        data-testid="level-filter"
-        value={props.levelFilter}
-        onChange={(e) =>
-          props.onLevel(e.target.value as 'all' | 'gore' | 'provincial' | 'distrital')
-        }
-      >
-        <option value="all">Todos los niveles</option>
-        <option value="gore">Gobierno Regional</option>
-        <option value="provincial">Municipalidad Provincial</option>
-        <option value="distrital">Municipalidad Distrital</option>
-      </select>
-      <select
-        className="select"
-        data-testid="hosting-filter"
-        value={props.hostingFilter}
-        onChange={(e) => props.onHosting(e.target.value as 'all' | 'propio' | 'gob.pe')}
-      >
-        <option value="all">Todo alojamiento</option>
-        <option value="propio">Dominio propio (.gob.pe)</option>
-        <option value="gob.pe">Plataforma gob.pe</option>
-      </select>
-      <select
-        className="select"
-        data-testid="semaphore-filter"
-        value={props.semaphoreFilter}
-        onChange={(e) => props.onSemaphore(e.target.value as 'all' | SemaphoreLevel)}
-      >
-        <option value="all">Todo semáforo</option>
-        <option value="VERDE">Verde (90–100)</option>
-        <option value="AMBAR">Ámbar (50–89)</option>
-        <option value="ROJO">Rojo (0–49)</option>
-      </select>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        data-testid="sort-toggle-btn"
-        onClick={props.onToggleSort}
-      >
-        Orden: {props.sortDir === 'desc' ? 'Mayor a menor' : 'Menor a mayor'}
-      </button>
-      <button type="button" className="btn" data-testid="export-csv-btn" onClick={props.onExportCsv}>
-        Exportar CSV
-      </button>
+    <div className="filters-bar" role="group" aria-label="Filtros y acciones del ranking">
+      <div className="filter-fields">
+        <label className="field field-search">
+          Buscar entidad, región o dominio
+          <input
+            className="input"
+            name="busqueda"
+            autoComplete="off"
+            data-testid="search-input"
+            placeholder="Ej.: Cusco o gob.pe…"
+            value={props.search}
+            onChange={(e) => props.onSearch(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          Cohorte
+          <select
+            className="select"
+            data-testid="cohort-filter"
+            value={props.cohortFilter}
+            onChange={(e) => props.onCohort(e.target.value as 'all' | 'arequipa' | 'regiones')}
+          >
+            <option value="all">Todas</option>
+            <option value="arequipa">Solo Arequipa</option>
+            <option value="regiones">Solo Otras Regiones</option>
+          </select>
+        </label>
+        <label className="field">
+          Nivel
+          <select
+            className="select"
+            data-testid="level-filter"
+            value={props.levelFilter}
+            onChange={(e) =>
+              props.onLevel(e.target.value as 'all' | 'gore' | 'provincial' | 'distrital')
+            }
+          >
+            <option value="all">Todos</option>
+            <option value="gore">Regional</option>
+            <option value="provincial">Provincial</option>
+            <option value="distrital">Distrital</option>
+          </select>
+        </label>
+        <label className="field">
+          Alojamiento
+          <select
+            className="select"
+            data-testid="hosting-filter"
+            value={props.hostingFilter}
+            onChange={(e) => props.onHosting(e.target.value as 'all' | 'propio' | 'gob.pe')}
+          >
+            <option value="all">Todos</option>
+            <option value="propio">Dominio propio (.gob.pe)</option>
+            <option value="gob.pe">gob.pe</option>
+          </select>
+        </label>
+        <label className="field">
+          Semáforo
+          <select
+            className="select"
+            data-testid="semaphore-filter"
+            value={props.semaphoreFilter}
+            onChange={(e) => props.onSemaphore(e.target.value as 'all' | SemaphoreLevel)}
+          >
+            <option value="all">Todos</option>
+            <option value="VERDE">Verde (90–100)</option>
+            <option value="AMBAR">Ámbar (50–89)</option>
+            <option value="ROJO">Rojo (0–49)</option>
+          </select>
+        </label>
+      </div>
+      <div className="actions toolbar-actions">
+        <button type="button" className="btn" data-testid="sort-toggle-btn" onClick={props.onToggleSort}>
+          Orden: {props.sortDir === 'desc' ? 'Mayor a menor' : 'Menor a mayor'}
+        </button>
+        <button type="button" className="btn btn-primary" data-testid="export-csv-btn" onClick={props.onExportCsv}>
+          Exportar CSV
+        </button>
+      </div>
+      <p className="muted-sm table-scroll-hint">Desplaza la tabla para ver todas las columnas y acciones.</p>
     </div>
   );
 }
@@ -190,30 +207,34 @@ function FiltersToolbar(props: {
 function RankingTable({
   items,
   auditingId,
+  sortDir,
   onSelect,
   onRunAudit,
 }: {
   items: EntityRowItem[];
   auditingId: string | null;
+  sortDir: 'desc' | 'asc';
   onSelect: (item: EntityRowItem) => void;
   onRunAudit: (entityId: string) => void;
 }) {
   return (
-    <div className="table-wrap">
-      <table data-testid="ranking-table">
+    <div className="table-wrap" role="region" aria-label="Tabla del ranking de portales" tabIndex={0}>
+      <table className="ranking-table" data-testid="ranking-table">
         <thead>
           <tr>
-            <th>#</th>
-            <th>Entidad Pública</th>
-            <th>Cohorte / Tipo</th>
-            <th>Global (0-100)</th>
-            <th>Semáforo</th>
-            <th>Cap. Interacc. (25%)</th>
-            <th>Desemp. (20%)</th>
-            <th>Fiabil. (20%)</th>
-            <th>Segur. (20%)</th>
-            <th>Compat. (15%)</th>
-            <th>Acciones</th>
+            <th scope="col" className="numeric">#</th>
+            <th scope="col" className="entity-cell">Entidad pública</th>
+            <th scope="col">Cohorte / Tipo</th>
+            <th scope="col" className="numeric" aria-sort={sortDir === 'desc' ? 'descending' : 'ascending'}>
+              Global <span className="nowrap">(0–100)</span>
+            </th>
+            <th scope="col">Semáforo</th>
+            <th scope="col" className="numeric">Cap. de interacción (25%)</th>
+            <th scope="col" className="numeric">Desempeño (20%)</th>
+            <th scope="col" className="numeric">Fiabilidad (20%)</th>
+            <th scope="col" className="numeric">Seguridad (20%)</th>
+            <th scope="col" className="numeric">Compatibilidad (15%)</th>
+            <th scope="col">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -221,67 +242,69 @@ function RankingTable({
             const { entity, latestAudit } = item;
             return (
               <tr key={entity.id} data-testid={`entity-row-${entity.id}`}>
-                <td>{idx + 1}</td>
-                <td>
-                  <div style={{ fontWeight: 600 }}>{entity.name}</div>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                <td className="numeric">{idx + 1}</td>
+                <td className="entity-cell">
+                  <div className="entity-name">{entity.name}</div>
+                  <div className="cell-meta">
                     <a href={entity.url} target="_blank" rel="noopener noreferrer">
-                      {entity.url}
+                      <span translate="no">{entity.url}</span>
                     </a>{' '}
-                    · <span style={{ fontWeight: 500 }}>{entity.hostingType}</span>
+                    · <span translate="no">{entity.hostingType}</span>
                   </div>
                 </td>
                 <td>
-                  <div style={{ textTransform: 'capitalize' }}>{entity.region}</div>
-                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{entity.level}</div>
+                  <div className="region-name">{entity.region}</div>
+                  <div className="cell-meta">{entity.level}</div>
                 </td>
-                <td>
+                <td className="numeric">
                   <strong>{latestAudit ? latestAudit.globalScore.toFixed(1) : '—'}</strong>
                   {latestAudit?.cappedByT01 && (
-                    <div style={{ fontSize: '0.7rem', color: '#991b1b' }}>Tope T-01</div>
+                    <div><span className="badge badge-rojo nowrap">Tope T-01</span></div>
                   )}
                   {latestAudit?.cappedByT02 && (
-                    <div style={{ fontSize: '0.7rem', color: '#991b1b' }}>Tope T-02</div>
+                    <div><span className="badge badge-rojo nowrap">Tope T-02</span></div>
                   )}
                 </td>
                 <td>
-                  <span className={semaphoreBadgeClass(latestAudit?.semaphore)}>
+                  <span className={`${semaphoreBadgeClass(latestAudit?.semaphore)} nowrap`}>
                     {latestAudit ? latestAudit.semaphore : 'PENDIENTE'}
                   </span>
                 </td>
-                <td>
+                <td className="numeric">
                   <ScoreCell value={latestAudit?.dimensions.interactionCapability} />
                 </td>
-                <td>
+                <td className="numeric">
                   <ScoreCell value={latestAudit?.dimensions.performanceEfficiency} />
                 </td>
-                <td>
+                <td className="numeric">
                   <ScoreCell value={latestAudit?.dimensions.reliability} />
                 </td>
-                <td>
+                <td className="numeric">
                   <ScoreCell value={latestAudit?.dimensions.security} />
                 </td>
-                <td>
+                <td className="numeric">
                   <ScoreCell value={latestAudit?.dimensions.compatibility} />
                 </td>
                 <td>
-                  <div style={{ display: 'flex', gap: 6 }}>
+                  <div className="actions row-actions">
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="btn btn-sm nowrap"
                       data-testid={`detail-btn-${entity.id}`}
+                      aria-label={`Ver informe de ${entity.name}`}
                       onClick={() => onSelect(item)}
                     >
                       Ver informe
                     </button>
                     <button
                       type="button"
-                      className="btn btn-sm"
+                      className="btn btn-quiet btn-sm nowrap"
                       data-testid={`audit-btn-${entity.id}`}
+                      aria-label={auditingId === entity.id ? `Auditando ${entity.name}…` : `Auditar ${entity.name}`}
                       disabled={auditingId !== null}
                       onClick={() => onRunAudit(entity.id)}
                     >
-                      {auditingId === entity.id ? 'Auditando...' : 'Auditar'}
+                      {auditingId === entity.id ? 'Auditando…' : 'Auditar'}
                     </button>
                   </div>
                 </td>
@@ -290,8 +313,8 @@ function RankingTable({
           })}
           {items.length === 0 && (
             <tr>
-              <td colSpan={11} style={{ textAlign: 'center', padding: 24, color: '#64748b' }}>
-                No existen entidades que coincidan con los filtros seleccionados.
+              <td colSpan={11} className="empty-row">
+                <p>No hay entidades que coincidan. Cambia la búsqueda o los filtros.</p>
               </td>
             </tr>
           )}
@@ -350,7 +373,7 @@ export default function DashboardClient({ initialSummary, initialItems }: Props)
 
   async function runLiveAudit(entityId: string) {
     setAuditingId(entityId);
-    setLiveStatus(`Ejecutando auditoría ISO 25040 en vivo para ${entityId}...`);
+    setLiveStatus(`Ejecutando auditoría ISO 25040 en vivo para ${entityId}…`);
     try {
       const res = await fetch('/api/audits/run', {
         method: 'POST',
@@ -380,18 +403,22 @@ export default function DashboardClient({ initialSummary, initialItems }: Props)
 
   return (
     <div>
-      <div className={selected ? 'no-print' : ''}>
+      <div className={selected ? 'stack no-print' : 'stack'}>
+        <header className="page-heading">
+          <h1>Tablero de Portales</h1>
+          <p>Compara la calidad técnica de portales públicos de Arequipa y otras regiones.</p>
+          <p className="page-reference">
+            ISO/IEC 25010:2023, ISO/IEC 25040 y WCAG 2.2 (RSGTD N.° 001-2025-PCM/SGTD). UNSA-EPIS.
+          </p>
+        </header>
         <KpiCards summary={summary} />
-        {liveStatus && (
-          <div
-            className="card"
-            style={{ marginBottom: 16, borderLeft: '4px solid #0f3d75' }}
-            data-testid="live-audit-status"
-          >
-            {liveStatus}
+        <div role="status" className={liveStatus ? 'card audit-status' : 'sr-only'} data-testid="live-audit-status">
+          {liveStatus}
+        </div>
+        <section className="card table-panel" aria-labelledby="ranking-title">
+          <div className="panel-heading">
+            <h2 className="section-title" id="ranking-title">Ranking de entidades</h2>
           </div>
-        )}
-        <section className="card" style={{ marginBottom: 20 }}>
           <FiltersToolbar
             search={search}
             onSearch={setSearch}
@@ -410,6 +437,7 @@ export default function DashboardClient({ initialSummary, initialItems }: Props)
           <RankingTable
             items={filteredItems}
             auditingId={auditingId}
+            sortDir={sortDir}
             onSelect={setSelected}
             onRunAudit={runLiveAudit}
           />
