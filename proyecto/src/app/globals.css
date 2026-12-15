@@ -127,6 +127,11 @@ a:hover {
   margin-top: 4px;
 }
 
+.muted-sm {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
 .filters-bar {
   display: flex;
   flex-wrap: wrap;
@@ -159,10 +164,20 @@ a:hover {
   border-color: var(--primary);
 }
 
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btn-secondary {
   background: #ffffff;
   color: var(--primary);
   border-color: var(--primary);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.8rem;
 }
 
 .table-wrap {
@@ -254,16 +269,73 @@ tr:hover td {
 .modal-panel {
   background: #ffffff;
   border-radius: 12px;
-  max-width: 920px;
+  max-width: 960px;
   width: 100%;
   padding: 24px;
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 16px;
+}
+
+.trend-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 82px;
+  padding: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.trend-bar-col {
+  flex: 1;
+  min-width: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.trend-bar-fill {
+  width: 100%;
+  max-width: 22px;
+  border-radius: 4px 4px 0 0;
+}
+
+.bar-ok {
+  background: #16a34a;
+}
+
+.bar-fail {
+  background: #dc2626;
+}
+
+.trend-bar-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.history-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
 }
 
 pre.json-box {

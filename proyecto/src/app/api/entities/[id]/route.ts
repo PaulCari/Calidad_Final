@@ -11,7 +11,7 @@ export async function GET(
   const { id } = await context.params;
   const store = new QualityStore();
   try {
-    store.seedEntities(PILOT_ENTITIES);
+    store.seedEntitiesIfEmpty(PILOT_ENTITIES);
     const entity = store.getEntities().find((e) => e.id === id);
     if (!entity) {
       return NextResponse.json({ error: 'Entidad no encontrada' }, { status: 404 });
