@@ -1,9 +1,12 @@
+import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 const runDir = process.env.PW_EVIDENCE_DIR ?? 'evidencias/ultima-corrida';
+const e2eDataDir = path.resolve(__dirname, 'tests/e2e/.e2e-data');
 
 export default defineConfig({
   testDir: './tests/e2e',
+  globalSetup: './tests/e2e/global-setup.ts',
   workers: 1,
   retries: 0,
   timeout: 30000,
@@ -24,5 +27,8 @@ export default defineConfig({
     url: 'http://127.0.0.1:3051/api/health',
     reuseExistingServer: false,
     timeout: 60000,
+    env: {
+      GOVQUALITY_DATA_DIR: e2eDataDir,
+    },
   },
 });
